@@ -51,7 +51,7 @@ RUN set -eux; \
 COPY docker/s6/ /etc/s6-overlay/
 COPY --from=static-server /bin/busybox /usr/local/bin/busybox
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
-COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY docker/fpm.conf /usr/local/etc/php-fpm.d/zz-app-manager.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/app-manager.ini
 COPY docker/entrypoint.sh /usr/local/bin/app-manager-entrypoint

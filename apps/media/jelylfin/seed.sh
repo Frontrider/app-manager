@@ -50,7 +50,7 @@ cat > "$PLUGIN_CONFIG" <<XML
   <LdapBindUser>uid=service,ou=people,dc=example,dc=com</LdapBindUser>
   <LdapBindPassword>$ESCAPED_PASS</LdapBindPassword>
   <LdapBaseDn>dc=example,dc=com</LdapBaseDn>
-  <LdapSearchFilter>(uid={username})</LdapSearchFilter>r>
+  <LdapSearchFilter>(uid={username})</LdapSearchFilter>
   <LdapAdminBaseDn>dc=example,dc=com</LdapAdminBaseDn>
   <LdapAdminFilter>(&amp;(uid={username})(memberOf=cn=lldap_admin,ou=groups,dc=example,dc=com))</LdapAdminFilter>
   <LdapSearchAttributes>uid, cn, mail</LdapSearchAttributes>

@@ -373,7 +373,7 @@ class Deployment
     {
         $this->compose($app, true, 'pull', '--ignore-buildable');
         $this->compose($app, true, 'build', '--pull', '--no-cache');
-        $this->compose($app, true, 'up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans');
+        $this->compose($app, true, 'up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build');
     }
 
     /**

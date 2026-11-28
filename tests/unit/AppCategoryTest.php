@@ -377,8 +377,8 @@ final class AppCategoryTest extends CIUnitTestCase
         $this->assertSame(['pull', '--ignore-buildable'], array_slice($calls[1], -2));
         $this->assertSame(['build', '--pull', '--no-cache'], array_slice($calls[2], -3));
         $this->assertSame(
-            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans'],
-            array_slice($calls[3], -5),
+            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build'],
+            array_slice($calls[3], -6),
         );
         $this->assertFileDoesNotExist(WRITEPATH . 'app-startup-failures/' . $app['id'] . '.log');
     }
@@ -710,8 +710,8 @@ final class AppCategoryTest extends CIUnitTestCase
         $this->assertSame(['pull', '--ignore-buildable'], array_slice($calls[0], -2));
         $this->assertSame(['build', '--pull', '--no-cache'], array_slice($calls[1], -3));
         $this->assertSame(
-            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans'],
-            array_slice($calls[2], -5),
+            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build'],
+            array_slice($calls[2], -6),
         );
         foreach ($calls as $call) {
             $this->assertNotContains('down', $call);
