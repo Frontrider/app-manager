@@ -22,7 +22,7 @@ $errorHidden = $error === null;
         <div class="table-container">
             <table class="table is-fullwidth is-striped">
                 <caption class="is-sr-only">Current application and container states</caption>
-                <thead><tr><th>Application</th><th>Category</th><th>Status</th><th>CPU</th><th>Memory</th><th>Containers</th><?php if ($canManage): ?><th>Logs</th><?php endif ?></tr></thead>
+                <thead><tr><th>Application</th><th>Category</th><th>Status</th><th>CPU</th><th>Memory</th><th>Containers</th><?php if ($canManage): ?><th>Manage</th><?php endif ?></tr></thead>
                 <tbody id="activity-rows" data-activity-rows><?php foreach ($applications as $application): ?><?= view('partials/activity_row', ['application' => $application, 'canManage' => $canManage]) ?><?php endforeach ?></tbody>
             </table>
         </div>

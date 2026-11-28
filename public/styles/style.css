@@ -10,6 +10,17 @@
     color-scheme: light;
     --app-background: #f5f7fa;
     --app-logo-background: #eef3f8;
+    --bulma-input-focus-h: var(--bulma-primary-h);
+    --bulma-input-focus-s: var(--bulma-primary-s);
+    --bulma-input-focus-l: var(--bulma-primary-l);
+}
+
+.menu {
+    --bulma-menu-item-selected-h: var(--bulma-primary-h);
+    --bulma-menu-item-selected-s: var(--bulma-primary-s);
+    --bulma-menu-item-selected-l: var(--bulma-primary-l);
+    --bulma-menu-item-selected-background-l: var(--bulma-primary-l);
+    --bulma-menu-item-selected-color-l: var(--bulma-primary-invert-l);
 }
 
 :root[data-theme="dark"] {
@@ -112,7 +123,7 @@ body {
     width: 2.25rem;
     height: 2.25rem;
     border: 0.25rem solid rgba(255, 255, 255, 0.55);
-    border-top-color: #3273dc;
+    border-top-color: var(--bulma-primary);
     border-radius: 50%;
     animation: modal-loading-spin 0.7s linear infinite;
 }

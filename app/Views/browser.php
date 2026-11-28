@@ -37,7 +37,7 @@
                            value="<?= esc($searchQuery ?? '', 'attr') ?>" maxlength="200"
                            placeholder="Search all applications by name or category" autocomplete="off">
                 </div>
-                <div class="control"><button class="button is-link" type="submit">Search</button></div>
+                <div class="control"><button class="button is-primary" type="submit">Search</button></div>
             </div>
         </form>
         <?php if ($apps === []): ?>
@@ -64,7 +64,7 @@
                                 <button class="button is-danger is-light is-fullwidth" type="submit"
                                         aria-live="polite">Stop all services</button>
                             </form>
-                            <a class="button is-link is-light is-fullwidth mt-3"
+                            <a class="button is-primary is-light is-fullwidth mt-3"
                                href="<?= esc(site_url('catalog/add'), 'attr') ?>">Add catalog item</a>
                         <?php endif ?>
                     </nav>

@@ -125,7 +125,7 @@ class Deployment
         foreach ($apps as $app) {
             $services = $containers[$app['project']] ?? [];
             $status = null;
-            foreach (['Deleting', 'Stopping', 'Starting'] as $operation) {
+            foreach (['Deleting', 'Stopping', 'Restarting', 'Starting'] as $operation) {
                 $path = $this->operationPath($app, $operation);
                 if (! is_file($path)) {
                     continue;
@@ -148,7 +148,7 @@ class Deployment
                 }
             }
             if ($status === null && $services !== []) {
-                foreach (['Deleting', 'Stopping', 'Failed', 'Starting', 'Paused', 'Running', 'Stopped'] as $candidate) {
+                foreach (['Deleting', 'Stopping', 'Failed', 'Restarting', 'Starting', 'Paused', 'Running', 'Stopped'] as $candidate) {
                     if (in_array($candidate, array_column($services, 'status'), true)) {
                         $status = $candidate;
                         break;
@@ -237,6 +237,20 @@ class Deployment
     public function refresh(array $app): void
     {
         $this->start($app, null, true);
+    }
+
+    public function restart(array $app): void
+    {
+        $this->lock->run(function () use ($app): void {
+            if (! $this->runningApps([$app])[$app['id']]) {
+                throw new RuntimeException('Start the app before restarting it.');
+            }
+            $this->withAppOperation(
+                $app,
+                'Restarting',
+                fn () => $this->compose($app, false, 'restart'),
+            );
+        });
     }
 
     private function start(array $app, ?array $environment, bool $refresh): void

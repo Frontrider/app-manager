@@ -49,7 +49,7 @@
                     </div>
                     <div class="field">
                         <div class="control">
-                            <button class="button is-link" type="submit">Add application</button>
+                            <button class="button is-primary" type="submit">Add application</button>
                         </div>
                     </div>
                 </form>
@@ -76,7 +76,7 @@
                     </div>
                     <div class="field">
                         <div class="control">
-                            <button class="button is-link" type="submit">Upload catalog</button>
+                            <button class="button is-primary" type="submit">Upload catalog</button>
                         </div>
                     </div>
                 </form>

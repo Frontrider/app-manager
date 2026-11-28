@@ -49,7 +49,7 @@ $titleId = 'deploy-title-' . $app['id'];
             </section>
             <footer class="modal-card-foot">
                 <div class="buttons">
-                    <button class="button is-link" type="submit" data-modal-primary
+                    <button class="button is-primary" type="submit" data-modal-primary
                             aria-live="polite">
                         <?= !empty($environmentFields) ? 'Save and start' : 'Deploy' ?>
                     </button>

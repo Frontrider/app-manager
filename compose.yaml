@@ -42,7 +42,7 @@ services:
       caddy.1_handle.1_reverse_proxy.transport.capture_stderr: ""
       caddy.1_handle.1_reverse_proxy.transport.env: "HTTPS ${FASTCGI_HTTPS:-on}"
     environment:
-      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-production}"
+      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-development}"
       DOMAIN_DIRECTORY: /var/environment/global-env
       APP_SCHEME: "${APP_SCHEME:-https}"
       # Resolve only the Caddy container's address on the shared network.

@@ -68,7 +68,7 @@
                         <?php $blocked = ($blockedBy ?? null) !== null; ?>
                         <?php $showDeployDialog = ! empty($environmentFields) || ! empty($app['singletonTags'] ?? []); ?>
                         <?php if ($showDeployDialog): ?>
-                            <button class="button is-link is-fullwidth"
+                            <button class="button is-primary is-fullwidth"
                                     type="button"
                                     hx-get="<?= esc(site_url('apps/' . $app['id'] . '/configure'), 'attr') ?>"
                                     hx-target="#modal-container"
@@ -82,14 +82,14 @@
                             <form action="<?= esc(site_url('apps/' . $app['id'] . '/install'), 'attr') ?>" method="post"
                                   class="is-fullwidth">
                                 <?= csrf_field() ?>
-                                <button class="button is-link is-fullwidth" type="submit" aria-live="polite"
+                                <button class="button is-primary is-fullwidth" type="submit" aria-live="polite"
                                     <?= $blocked ? 'disabled' : '' ?>>Start service
                                 </button>
                             </form>
                         <?php endif ?>
                     <?php endif ?>
                     <a class="button is-light ml-3"
-                       href="<?= esc(site_url('apps/' . $app['id'] . '/logs'), 'attr') ?>">Logs</a>
+                       href="<?= esc(site_url('apps/' . $app['id'] . '/manage'), 'attr') ?>">Manage</a>
                 </div>
             </footer>
         <?php endif ?>

@@ -2,6 +2,7 @@
 $statusClasses = [
     'Running' => 'is-success',
     'Starting' => 'is-info',
+    'Restarting' => 'is-info',
     'Stopping' => 'is-warning',
     'Stopped' => 'is-dark',
     'Deleting' => 'is-danger',
@@ -41,8 +42,8 @@ $memoryUsage = $hasContainers ? $formatBytes((int) ($application['memoryBytes'] 
     </td>
     <?php if ($canManage): ?>
         <td>
-            <a class="button is-small is-light" data-activity-logs
-               href="<?= esc(site_url('apps/' . $application['id'] . '/logs'), 'attr') ?>">Logs</a>
+            <a class="button is-small is-light" data-activity-manage
+               href="<?= esc(site_url('apps/' . $application['id'] . '/manage'), 'attr') ?>">Manage</a>
             <button class="button is-small is-danger is-light" type="button"
                     hx-get="<?= esc(site_url('apps/' . $application['id'] . '/delete-data'), 'attr') ?>"
                     hx-target="#modal-container"

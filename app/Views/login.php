@@ -18,7 +18,7 @@
                             <label class="label" for="password">Password</label>
                             <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
                         </div>
-                        <button class="button is-link is-fullwidth" type="submit">Sign in</button>
+                        <button class="button is-primary is-fullwidth" type="submit">Sign in</button>
                     </form>
                 </div>
             </div>

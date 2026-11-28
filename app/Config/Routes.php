@@ -20,12 +20,16 @@ $routes->post('catalog/create', 'CatalogController::create', ['filter' => 'ldapS
 $routes->post('catalog/search', 'Home::index', ['filter' => 'ldapSession']);
 $routes->get('apps/(:segment)/logo', 'Home::logo/$1', ['filter' => 'ldapSession']);
 $routes->get('apps/(:segment)/configure', 'ApplicationController::configure/$1', ['filter' => 'ldapSession:admin']);
-$routes->get('apps/(:segment)/logs', 'LoggingController::logs/$1', ['filter' => 'ldapSession:admin']);
-$routes->get('apps/(:segment)/logs/output', 'LoggingController::logOutput/$1', ['filter' => 'ldapSession:admin']);
+$routes->get('apps/(:segment)/manage', 'ManagementController::index/$1', ['filter' => 'ldapSession:admin']);
+$routes->get('apps/(:segment)/manage/logs/output', 'ManagementController::logOutput/$1', ['filter' => 'ldapSession:admin']);
+// Legacy logs URLs remain as aliases for bookmarks and older clients.
+$routes->get('apps/(:segment)/logs', 'ManagementController::index/$1', ['filter' => 'ldapSession:admin']);
+$routes->get('apps/(:segment)/logs/output', 'ManagementController::logOutput/$1', ['filter' => 'ldapSession:admin']);
 
 $routes->post('apps/(:segment)/install', 'ApplicationController::install/$1', ['filter' => 'ldapSession:admin']);
 $routes->post('apps/(:segment)/uninstall', 'ApplicationController::uninstall/$1', ['filter' => 'ldapSession:admin']);
 $routes->get('apps/(:segment)/delete-data', 'ApplicationController::confirmDeleteData/$1', ['filter' => 'ldapSession:admin']);
 $routes->post('apps/(:segment)/delete-data', 'ApplicationController::deleteData/$1', ['filter' => 'ldapSession:admin']);
 $routes->post('apps/(:segment)/refresh', 'ApplicationController::refresh/$1', ['filter' => 'ldapSession:admin']);
+$routes->post('apps/(:segment)/restart', 'ApplicationController::restart/$1', ['filter' => 'ldapSession:admin']);
 $routes->post('catalog/stop-all', 'ApplicationController::stopAll', ['filter' => 'ldapSession:admin']);

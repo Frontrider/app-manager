@@ -66,7 +66,7 @@ final class AppCategoryTest extends CIUnitTestCase
             if (is_file($deployment)) {
                 unlink($deployment);
             }
-            foreach (['starting', 'stopping'] as $state) {
+            foreach (['starting', 'stopping', 'restarting', 'deleting'] as $state) {
                 $operation = WRITEPATH . 'app-operations/' . $app['id'] . '.' . $state;
                 if (is_file($operation)) {
                     unlink($operation);
@@ -216,6 +216,8 @@ final class AppCategoryTest extends CIUnitTestCase
         $xpath = new DOMXPath($document);
         $nav = $xpath->query('//nav[contains(concat(" ", normalize-space(@class), " "), " navbar ")]');
         $this->assertSame(1, $nav->length);
+        $this->assertSame(0, $xpath->query('//*[@id="main-navigation"]//*[@id="host-stats"]')->length);
+        $this->assertSame(1, $xpath->query('//nav//*[@id="host-stats"]')->length);
         $this->assertSame(1, $xpath->query('//nav//a[normalize-space(.)="Catalog"]')->length);
         $count = $xpath->query('//main//a[contains(@href, "/activity")]');
         $this->assertSame(1, $count->length);
@@ -381,6 +383,27 @@ final class AppCategoryTest extends CIUnitTestCase
         $this->assertFileDoesNotExist(WRITEPATH . 'app-startup-failures/' . $app['id'] . '.log');
     }
 
+    public function testRestartRestartsRunningApp(): void
+    {
+        $app = $this->apps['First'];
+        putenv('CATEGORY_TEST_PROJECT=' . $app['project']);
+
+        $this->store->restart($app);
+
+        $calls = array_map(
+            static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+            file($this->directory . '/calls'),
+        );
+        $this->assertSame(['restart'], array_slice($calls[0], -1));
+    }
+
+    public function testRestartRejectsStoppedApp(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Start the app before restarting it.');
+        $this->store->restart($this->apps['First']);
+    }
+
     public function testDeleteDataRemovesOnlyComposeProjectVolumesAndPublishesOperation(): void
     {
         $app = $this->apps['First'];
@@ -431,7 +454,7 @@ final class AppCategoryTest extends CIUnitTestCase
         $feedHtml = $feed->response()->getBody();
         $this->assertStringContainsString('id="activity-rows"', $feedHtml);
         $this->assertStringContainsString('No application containers or operations to show.', $feedHtml);
-        $this->assertStringNotContainsString('data-activity-logs', $feedHtml);
+        $this->assertStringNotContainsString('data-activity-manage', $feedHtml);
         $this->assertStringContainsString('no-store', $feed->response()->getHeaderLine('Cache-Control'));
         $this->assertStringStartsWith('text/html', $feed->response()->getHeaderLine('Content-Type'));
         $admin = $this->withSession(['ldap_user' => [
@@ -457,7 +480,7 @@ final class AppCategoryTest extends CIUnitTestCase
         ]])->get('activity/output');
         $adminFeed->assertStatus(286);
         $adminHtml = $adminFeed->response()->getBody();
-        $this->assertStringContainsString('data-activity-logs', $adminHtml);
+        $this->assertStringContainsString('data-activity-manage', $adminHtml);
         $this->assertStringContainsString('data-activity-cpu', $adminHtml);
         $this->assertStringContainsString('data-activity-memory', $adminHtml);
         $this->assertStringContainsString('1.3%', $adminHtml);
@@ -846,7 +869,7 @@ final class AppCategoryTest extends CIUnitTestCase
         putenv('CATEGORY_TEST_PROJECT=' . $this->apps['First']['project']);
         $result = $this->withSession(['ldap_user' => [
             'username' => 'admin', 'isAdmin' => true, 'expiresAt' => time() + 3600,
-        ]])->get('apps/' . $this->apps['First']['id'] . '/logs/output');
+        ]])->get('apps/' . $this->apps['First']['id'] . '/manage/logs/output');
         $result->assertStatus(200);
         $this->assertStringStartsWith('text/html', $result->response()->getHeaderLine('Content-Type'));
         $this->assertSame('no-store', $result->response()->getHeaderLine('Cache-Control'));
@@ -882,37 +905,53 @@ final class AppCategoryTest extends CIUnitTestCase
         );
     }
 
-    public function testNonAdminsCannotReadLogsOrSeeTheLogsButton(): void
+    public function testNonAdminsCannotManageAppsOrSeeTheManageButton(): void
     {
-        $this->withSession(['ldap_user' => [
+        $session = ['ldap_user' => [
             'username' => 'reader', 'isAdmin' => false, 'expiresAt' => time() + 3600,
-        ]])->get('apps/' . $this->apps['First']['id'] . '/logs')->assertStatus(403);
-        $this->get('apps/' . $this->apps['First']['id'] . '/logs/output')->assertStatus(403);
+        ]];
+        $this->withSession($session)->get('apps/' . $this->apps['First']['id'] . '/manage')->assertStatus(403);
+        $this->withSession($session)->get('apps/' . $this->apps['First']['id'] . '/manage/logs/output')->assertStatus(403);
         $html = view('partials/app_card', [
             'app' => $this->apps['First'], 'isRunning' => true, 'canManage' => false,
         ]);
-        $this->assertStringNotContainsString('>Logs<', $html);
+        $this->assertStringNotContainsString('>Manage<', $html);
         $html = view('partials/app_card', [
             'app' => $this->apps['First'], 'isRunning' => false, 'canManage' => true,
         ]);
-        $this->assertStringContainsString('>Logs</a>', $html);
-        $this->assertStringContainsString(site_url('apps/' . $this->apps['First']['id'] . '/logs'), $html);
+        $this->assertStringContainsString('>Manage</a>', $html);
+        $this->assertStringContainsString(site_url('apps/' . $this->apps['First']['id'] . '/manage'), $html);
         $this->assertStringNotContainsString('Refresh service', $html);
         $this->assertStringNotContainsString(site_url('apps/' . $this->apps['First']['id'] . '/refresh'), $html);
         $this->assertStringNotContainsString('data-app-logs', $html);
     }
 
-    public function testAdminsSeeLogsOnSeparatePage(): void
+    public function testAdminsSeeManagementPageWithAppDetailsAndLogs(): void
     {
+        putenv('CATEGORY_TEST_PROJECT=' . $this->apps['First']['project']);
+        putenv('CATEGORY_TEST_ACTIVITY=' . json_encode([
+            $this->activityContainer($this->apps['First']['project'], 'running'),
+        ]));
         $result = $this->withSession(['ldap_user' => [
             'username' => 'admin', 'isAdmin' => true, 'expiresAt' => time() + 3600,
-        ]])->get('apps/' . $this->apps['First']['id'] . '/logs');
+        ]])->get('apps/' . $this->apps['First']['id'] . '/manage');
         $result->assertStatus(200);
         $this->assertSame('no-store', $result->response()->getHeaderLine('Cache-Control'));
-        $this->assertStringContainsString('First logs', $result->response()->getBody());
-        $this->assertStringContainsString('data-log-output', $result->response()->getBody());
-        $this->assertStringContainsString('hx-swap="morph"', $result->response()->getBody());
-        $this->assertStringContainsString('Back to applications', $result->response()->getBody());
+        $html = $result->response()->getBody();
+        $this->assertStringContainsString('>First</h1>', $html);
+        $this->assertStringContainsString('Running', $html);
+        $this->assertStringContainsString('>CPU</p>', $html);
+        $this->assertStringContainsString('>1.3%</p>', $html);
+        $this->assertStringContainsString('>RAM</p>', $html);
+        $this->assertStringContainsString('>100.0 MiB</p>', $html);
+        $this->assertStringContainsString('data-log-output', $html);
+        $this->assertStringContainsString('hx-swap="morph"', $html);
+        $this->assertStringContainsString('Back to applications', $html);
+        $this->assertStringContainsString('apps/' . $this->apps['First']['id'] . '/manage/logs/output', $html);
+        $this->assertStringContainsString('Stop application', $html);
+        $this->assertStringContainsString('Restart containers', $html);
+        $this->assertStringContainsString('Delete local data', $html);
+        $this->assertStringContainsString('apps/' . $this->apps['First']['id'] . '/restart', $html);
     }
 
     public function testLogEndpointReportsDockerErrors(): void
@@ -921,7 +960,7 @@ final class AppCategoryTest extends CIUnitTestCase
         putenv('CATEGORY_TEST_VERBOSE=1');
         $result = $this->withSession(['ldap_user' => [
             'username' => 'admin', 'isAdmin' => true, 'expiresAt' => time() + 3600,
-        ]])->get('apps/' . $this->apps['First']['id'] . '/logs/output');
+        ]])->get('apps/' . $this->apps['First']['id'] . '/manage/logs/output');
         $result->assertStatus(500);
         $this->assertStringContainsString('simulated log failure', $result->response()->getBody());
     }

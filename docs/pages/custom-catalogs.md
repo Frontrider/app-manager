@@ -38,7 +38,8 @@ The **Application activity** screen shows catalog applications that are running,
 starting, or stopping, and flags failed or paused containers. It refreshes every
 three seconds and hides successfully completed setup containers. Start, refresh,
 and stop operations remain visible while Docker commands are in progress.
-Administrators can open an application's logs from this screen.
+Administrators can open an application's management screen, including logs,
+from this screen.
 
 When all of an application's services are stopped, administrators can also
 delete its Compose-managed volumes after confirming the irreversible data loss.

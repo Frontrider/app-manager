@@ -142,6 +142,11 @@ class ApplicationController extends BaseController
         return $this->runAction($id, 'refresh');
     }
 
+    public function restart(string $id)
+    {
+        return $this->runAction($id, 'restart');
+    }
+
     public function configure(string $id): ResponseInterface
     {
         session()->close();
@@ -215,6 +220,10 @@ class ApplicationController extends BaseController
                 $operation = static fn () => $deployment->refresh($app);
                 $message = $app['name'] . ' refreshed.';
                 $pending = $app['name'] . ' is refreshing. This can take a while.';
+            } elseif ($action === 'restart') {
+                $operation = static fn () => $deployment->restart($app);
+                $message = $app['name'] . ' restarted.';
+                $pending = $app['name'] . ' is restarting. This can take a while.';
             } else {
                 $deployment->uninstall($app);
                 $message = $app['name'] . ' stopped.';

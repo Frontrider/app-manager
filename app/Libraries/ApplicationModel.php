@@ -95,6 +95,11 @@ class ApplicationModel
         $this->deployment->refresh($app);
     }
 
+    public function restart(array $app): void
+    {
+        $this->deployment->restart($app);
+    }
+
     public function uninstall(array $app): void
     {
         $this->deployment->uninstall($app);

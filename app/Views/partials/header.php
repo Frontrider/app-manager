@@ -98,10 +98,24 @@ $styleVersion = filemtime(FCPATH . 'styles/style.css') ?: time();
     </style>
 </head>
 <body hx-ext="morph">
-<nav class="navbar is-dark is-link" role="navigation" aria-label="Main navigation">
+<nav class="navbar is-primary" role="navigation" aria-label="Main navigation">
     <div class="container">
         <div class="navbar-brand">
             <a class="navbar-item has-text-weight-bold" href="<?= esc(site_url('/'), 'attr') ?>">Local Host</a>
+            <?php if (session()->get('ldap_user')): ?>
+                <div class="navbar-item">
+                    <div id="host-stats"
+                         hx-get="<?= esc(site_url('host/stats'), 'attr') ?>"
+                         hx-trigger="load, every 5s"
+                         hx-swap="innerHTML"
+                         aria-label="Host CPU and memory usage">
+                        <div class="tags has-addons mb-0">
+                            <span class="tag is-dark">CPU --</span>
+                            <span class="tag is-dark">RAM --</span>
+                        </div>
+                    </div>
+                </div>
+            <?php endif ?>
             <a role="button" class="navbar-burger" aria-label="Open navigation menu" aria-expanded="false"
                aria-controls="main-navigation" data-navbar-burger>
                 <span aria-hidden="true"></span>
@@ -109,27 +123,13 @@ $styleVersion = filemtime(FCPATH . 'styles/style.css') ?: time();
                 <span aria-hidden="true"></span>
             </a>
         </div>
-        <div class="navbar-menu" id="main-navigation">
+        <div class="navbar-menu has-background-primary-light" id="main-navigation">
             <div class="navbar-start">
                 <?php if (session()->get('ldap_user')): ?>
                     <a class="navbar-item" href="<?= esc(site_url('/'), 'attr') ?>">Catalog</a>
                 <?php endif ?>
             </div>
             <div class="navbar-end">
-                <?php if (session()->get('ldap_user')): ?>
-                    <div class="navbar-item">
-                        <div id="host-stats"
-                             hx-get="<?= esc(site_url('host/stats'), 'attr') ?>"
-                             hx-trigger="load, every 5s"
-                             hx-swap="innerHTML"
-                             aria-label="Host CPU and memory usage">
-                            <div class="tags has-addons mb-0">
-                                <span class="tag is-dark">CPU --</span>
-                                <span class="tag is-dark">RAM --</span>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif ?>
                 <div class="navbar-item">
                     <?php if (session()->get('ldap_user')): ?>
                         <label class="theme-control">
