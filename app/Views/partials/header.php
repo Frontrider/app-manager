@@ -123,7 +123,7 @@ $styleVersion = filemtime(FCPATH . 'styles/style.css') ?: time();
                 <span aria-hidden="true"></span>
             </a>
         </div>
-        <div class="navbar-menu has-background-primary-light" id="main-navigation">
+        <div class="navbar-menu" id="main-navigation">
             <div class="navbar-start">
                 <?php if (session()->get('ldap_user')): ?>
                     <a class="navbar-item" href="<?= esc(site_url('/'), 'attr') ?>">Catalog</a>
