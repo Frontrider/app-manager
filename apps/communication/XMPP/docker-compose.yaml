@@ -26,7 +26,7 @@ services:
     labels:
       - "caddy=:90"
       - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
-      # BOSH, WebSocket and HTTP file sharing. Caddy terminates TLS for clients.
+      # BOSH, WebSocket and HTTP file sharing over plain HTTP.
       - "caddy.8_redir=/prosody /prosody/ permanent"
       - "caddy.8_handle_path=/prosody/*"
       - "caddy.8_handle_path.0_reverse_proxy={{upstreams 5280}}"

@@ -58,15 +58,9 @@ else
     public_domain="$domain"
 fi
 
-scheme=https
-if [ -f /global-env/HTTPS_ENABLED ] && [ "$(tr -d '[:space:]' < /global-env/HTTPS_ENABLED)" = "off" ]; then
-    scheme=http
-fi
-
-ws_scheme=wss
-if [ "$scheme" = "http" ]; then
-    ws_scheme=ws
-fi
+# Plaintext-only deployment.
+scheme=http
+ws_scheme=ws
 
 app_ws="${XMPP_WEB_WS:-$ws_scheme://$public_domain/prosody/xmpp-websocket}"
 default_muc="${XMPP_WEB_MUC:-conference.$domain}"

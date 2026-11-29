@@ -58,11 +58,9 @@ else
     public_domain="$domain"
 fi
 
-scheme=https
-https_file=/global-env/HTTPS_ENABLED
-if [ -f "$https_file" ] && [ "$(tr -d '[:space:]' < "$https_file")" = "off" ]; then
-    scheme=http
-fi
+# This deployment is plaintext-only. Do not advertise HTTPS endpoints from
+# Prosody's host-meta, even if a stale HTTPS_ENABLED file says otherwise.
+scheme=http
 
 ldap_host=${LDAP_HOST:-core}
 ldap_port=${LDAP_PORT:-3890}

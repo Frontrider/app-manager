@@ -19,7 +19,7 @@
                               class="tag is-success is-light">Protected</span>
                     <?php endif ?>
                     <?php if ($app['restartOnConfigChange'] ?? false): ?>
-                        <span class="tag is-warning is-light" title="If a new user is added or removed, restart may be needed to synchronize the change.">Restart needed on user configuration change</span>
+                        <span class="tag is-warning is-light" title="If a new user is added or removed, restart may be needed to synchronize the change.">Static configuration</span>
                     <?php endif ?>
                 </div>
             </div>

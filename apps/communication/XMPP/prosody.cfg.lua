@@ -64,8 +64,10 @@ trusted_proxies = private_networks
 -- Plaintext client-to-server listener. Caddy proxies raw TCP to this port;
 -- there is no TLS and no PROXY protocol on the client path.
 c2s_ports = { 5222 }
+c2s_direct_tls_ports = {}
 -- Server-to-server federation for the private overlay.
 s2s_ports = { 5269 }
+s2s_direct_tls_ports = {}
 http_ports = { 5280 }
 http_interfaces = { "*" }
 https_ports = {}
@@ -105,6 +107,8 @@ modules_enabled = {
 modules_disabled = {
     "register",
     "invites_register",
+    -- Plaintext-only deployment: never advertise STARTTLS or direct TLS.
+    "tls",
 }
 
 limits = {
