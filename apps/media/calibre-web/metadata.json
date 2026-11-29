@@ -1,0 +1,6 @@
+{
+  "website": "https://github.com/crocodilestick/Calibre-Web-Automated",
+  "caddy_path": "/books/",
+  "singleton-tags": ["book-reader"],
+  "restart-on-config-change": true
+}

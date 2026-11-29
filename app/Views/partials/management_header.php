@@ -49,6 +49,9 @@ $categoryUrl = site_url('category/' . implode('/', array_map(
                     <span title="Will not shut down if the server is overloaded"
                           class="tag is-success is-light">Protected</span>
                 <?php endif ?>
+                <?php if ($app['restartOnConfigChange'] ?? false): ?>
+                    <span class="tag is-warning is-light">Restart on configuration change</span>
+                <?php endif ?>
             </div>
             <div class="level is-mobile mt-4" aria-label="Application resource usage">
                 <div class="level-item has-text-centered">

@@ -72,6 +72,7 @@ class Catalog
                     'recommended' => $metadata['recommended'],
                     'singletonTags' => $metadata['singletonTags'],
                     'dependencies' => $metadata['dependencies'],
+                    'restartOnConfigChange' => $metadata['restartOnConfigChange'],
                     'description' => $this->description(dirname($path)),
                 ];
             }
@@ -365,6 +366,7 @@ class Catalog
             'recommended' => $recommended,
             'singletonTags' => $this->metadataSingletonTags($metadata['singleton-tags'] ?? []),
             'dependencies' => $this->metadataDependencies($metadata['dependencies'] ?? []),
+            'restartOnConfigChange' => $this->metadataRestartOnConfigChange($metadata['restart-on-config-change'] ?? false),
         ];
     }
 
@@ -509,5 +511,14 @@ class Catalog
         }
 
         return $parsed;
+    }
+
+    private function metadataRestartOnConfigChange(mixed $value): bool
+    {
+        if (! is_bool($value)) {
+            throw new RuntimeException('App metadata restart-on-config-change must be true or false.');
+        }
+
+        return $value;
     }
 }

@@ -373,7 +373,7 @@ final class AppCategoryTest extends CIUnitTestCase
             static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($this->directory . '/calls'),
         ), -4);
-        $this->assertSame(['up', '-d'], array_slice($calls[0], -2));
+        $this->assertSame(['up', '-d', '--remove-orphans'], array_slice($calls[0], -3));
         $this->assertSame(['pull', '--ignore-buildable'], array_slice($calls[1], -2));
         $this->assertSame(['build', '--pull', '--no-cache'], array_slice($calls[2], -3));
         $this->assertSame(
@@ -539,6 +539,22 @@ final class AppCategoryTest extends CIUnitTestCase
     {
         $this->assertSame('localhost-first', $this->apps['First']['project']);
         $this->assertSame('localhost-player', $this->apps['Player']['project']);
+    }
+
+    public function testRestartOnConfigChangeMetadataIsRendered(): void
+    {
+        $app = $this->apps['First'];
+        file_put_contents(
+            dirname($app['file']) . '/metadata.json',
+            "{\"restart-on-config-change\":true}\n",
+        );
+        $catalog = array_column($this->store->catalog(), null, 'id');
+        $this->assertTrue($catalog[$app['id']]['restartOnConfigChange']);
+        $html = view('partials/app_card', [
+            'app' => $catalog[$app['id']], 'isRunning' => false, 'canManage' => false,
+        ]);
+        $this->assertStringContainsString('Restart on configuration change', $html);
+        $this->assertStringContainsString('tag is-warning is-light', $html);
     }
 
     public function testMetadataProtectionIsDisplayedBesideRuntimeStatus(): void

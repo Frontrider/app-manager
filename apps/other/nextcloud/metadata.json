@@ -1,4 +1,5 @@
 {
   "website": "https://nextcloud.com/",
-  "caddy_path": "/nextcloud/"
+  "caddy_path": "/nextcloud/",
+  "restart-on-config-change": true
 }

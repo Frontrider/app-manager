@@ -56,6 +56,7 @@ configuration:
   "caddy_path": "/example/",
   "protected": false,
   "singleton-tags": ["book-reader"],
+  "restart-on-config-change": true,
   "dependencies": [
     {
       "name": "calibre-web",
@@ -70,6 +71,7 @@ configuration:
 - `caddy_path` is the same-domain path exposed through Caddy; running applications link to it.
 - `protected` marks applications that must not be shut down when the server is overloaded.
 - `singleton-tags` is a list of tags that make the application exclusive: starting it blocks every other application that shares a tag. This can be used to block ports, or have applications that share the same paths.
+- `restart-on-config-change` indicates that the application should be restarted after configuration or directory changes.
 - `dependencies` lists applications that must be started before this one. `name` matches the app folder or display name, `category` selects the catalog category, and `required` defaults to `true` and controls whether a missing dependency blocks startup. Dependencies are started recursively, and dependencies that are already running are left alone.
 
 ### Caddy labels

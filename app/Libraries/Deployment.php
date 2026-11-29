@@ -360,7 +360,7 @@ class Deployment
         }
 
         try {
-            $this->compose($app, true, 'up', '-d');
+            $this->compose($app, true, 'up', '-d', '--remove-orphans');
         } catch (RuntimeException) {
             $this->rebuild($app);
         }

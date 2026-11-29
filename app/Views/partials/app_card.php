@@ -18,6 +18,9 @@
                         <span title="Will not shut down if the server is overloaded"
                               class="tag is-success is-light">Protected</span>
                     <?php endif ?>
+                    <?php if ($app['restartOnConfigChange'] ?? false): ?>
+                        <span class="tag is-warning is-light" title="If a new user is added or removed, restart may be needed to synchronize the change.">Restart needed on user configuration change</span>
+                    <?php endif ?>
                 </div>
             </div>
             <?php if (!empty($app['description'])): ?>
