@@ -29,7 +29,6 @@ services:
         condition: service_completed_successfully
     environment:
       LDAP_HOST: core
-      JELLYFIN_API_KEY: "${JELLYFIN_API_KEY:-}"
       JELLYFIN_CACHE_DIR: /config/cache
       HEALTHCHECK_URL: http://localhost:8096/jellyfin/health
     networks:

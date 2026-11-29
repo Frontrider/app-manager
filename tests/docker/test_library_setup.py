@@ -74,7 +74,6 @@ class LibrarySetupTest(unittest.TestCase):
     def test_requests_use_service_urls_and_key_headers(self):
         for module, key, header, url in (
             (komga, "KOMGA_API_KEY", "X-api-key", "http://komga:25600/books/api/v1/libraries"),
-            (jellyfin, "JELLYFIN_API_KEY", "X-emby-token", "http://jellyfin:8096/jellyfin"),
         ):
             response = MagicMock()
             response.__enter__.return_value.read.return_value = b"[]"
@@ -113,7 +112,7 @@ class BootstrapTest(unittest.TestCase):
                 jellyfin, "Path", return_value=file
             ), patch.object(jellyfin, "request", side_effect=[
                 {"StartupWizardCompleted": False}, error, {}, None, {"AccessToken": "first"}, None,
-                {"AccessToken": "token"}
+                None, {"AccessToken": "token"}
             ]) as request:
                 jellyfin.bootstrap()
             self.assertEqual(file.stat().st_mode & 0o777, 0o600)
@@ -128,20 +127,24 @@ class BootstrapTest(unittest.TestCase):
             self.assertEqual(request.call_count, 2)
 
     def test_existing_installations_without_credentials_are_not_modified(self):
-        for module, method, status in (
-            (komga, "api", {"isClaimed": True}),
-            (jellyfin, "request", {"StartupWizardCompleted": True}),
-        ):
-            with tempfile.TemporaryDirectory() as directory:
-                file = Path(directory) / "missing.json"
-                with patch.dict(module.os.environ, {}, clear=True), patch.object(
-                    module, "Path", return_value=file
-                ), patch.object(module, method, return_value=status) as request, self.assertRaisesRegex(
-                    ValueError, "No accounts were changed"
-                ):
-                    module.bootstrap()
-                self.assertEqual(request.call_count, 1)
-                self.assertFalse(file.exists())
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "missing.json"
+            with patch.dict(komga.os.environ, {}, clear=True), patch.object(
+                komga, "Path", return_value=file
+            ), patch.object(komga, "api", return_value={"isClaimed": True}) as api, self.assertRaisesRegex(
+                ValueError, "No accounts were changed"
+            ):
+                komga.bootstrap()
+            self.assertEqual(api.call_count, 1)
+            self.assertFalse(file.exists())
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "missing.json"
+            with patch.dict(jellyfin.os.environ, {}, clear=True), patch.object(
+                jellyfin, "Path", return_value=file
+            ), patch.object(jellyfin, "request", return_value={"StartupWizardCompleted": True}) as request:
+                self.assertFalse(jellyfin.bootstrap())
+            self.assertEqual(request.call_count, 1)
+            self.assertFalse(file.exists())
 
 
 if __name__ == "__main__":

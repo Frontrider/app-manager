@@ -75,7 +75,6 @@ services:
       DOCKER_HOST: unix:///var/run/docker.sock
       DOCKER_CONFIG: /var/www/html/writable/docker
       # Passed to each app's own Compose library-setup service.
-      JELLYFIN_API_KEY: "${JELLYFIN_API_KEY:-}"
       KOMGA_API_KEY: "${KOMGA_API_KEY:-}"
     volumes:
       - type: bind

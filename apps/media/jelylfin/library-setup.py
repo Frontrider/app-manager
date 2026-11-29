@@ -28,6 +28,18 @@ def request(method, path, body=None, headers=None):
         raise
 
 
+def complete_startup(status):
+    if status.get("StartupWizardCompleted"):
+        return
+    request("POST", "/Startup/Configuration", {
+        "ServerName": os.environ.get("JELLYFIN_SERVER_NAME") or "Local Host",
+        "UICulture": "en-US",
+        "MetadataCountryCode": "US",
+        "PreferredMetadataLanguage": "en",
+    })
+    request("POST", "/Startup/Complete")
+
+
 def bootstrap():
     global auth_headers
     deadline = time.monotonic() + 300
@@ -42,16 +54,13 @@ def bootstrap():
                 raise TimeoutError("Jellyfin did not become ready within 300 seconds.") from error
             print("Waiting for Jellyfin...", flush=True)
             time.sleep(5)
-    key = os.environ.get("JELLYFIN_API_KEY")
-    if key:
-        auth_headers = {"X-Emby-Token": key}
-        return
     file = Path("/config/localhost-bootstrap.json")
     if file.exists():
         credentials = json.loads(file.read_text())
     else:
         if status["StartupWizardCompleted"]:
-            raise ValueError("Existing Jellyfin has no saved bootstrap credentials; provide JELLYFIN_API_KEY. No accounts were changed.")
+            print("Existing Jellyfin has no saved bootstrap credentials; skipping library setup.", file=sys.stderr)
+            return False
         credentials = {"username": "localhost-admin", "password": secrets.token_urlsafe(32)}
         with open(file, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
             json.dump(credentials, stream)
@@ -74,15 +83,17 @@ def bootstrap():
         }, headers=client)
     auth_headers = {"Authorization": client["Authorization"] + ', Token="' + login["AccessToken"] + '"'}
     if not status["StartupWizardCompleted"]:
-        request("POST", "/Startup/Complete")
+        complete_startup(status)
         login = request("POST", "/Users/AuthenticateByName", {
             "Username": credentials["username"], "Pw": credentials["password"],
         }, headers=client)
         auth_headers = {"Authorization": client["Authorization"] + ', Token="' + login["AccessToken"] + '"'}
+    return True
 
 
 def setup():
-    bootstrap()
+    if not bootstrap():
+        return
     libraries = request("GET", "/Library/VirtualFolders")
     library = next((library for library in libraries if library["Name"] == "Videos"), None)
     if library is None:
