@@ -15,6 +15,7 @@ if [ -z "$socket_group" ]; then
 fi
 usermod --append --groups "$socket_group" www-data
 
+mkdir -p /var/www/html/writable/docker
 chown -R www-data:www-data /var/www/html/writable
 
 exec /init "$@"

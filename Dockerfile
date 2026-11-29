@@ -69,13 +69,14 @@ COPY public ./public
 COPY --from=documentation /docs/build /srv/documentation/docs
 COPY spark ./spark
 COPY apps /apps
-RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar \
+RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar writable/docker \
     && chown -R www-data:www-data writable
 
 ENV CI_ENVIRONMENT=production \
     APPS_DIR=/apps \
     DOCKER_BIN=/usr/local/bin/docker \
     DOCKER_HOST=unix:///var/run/docker.sock \
+    DOCKER_CONFIG=/var/www/html/writable/docker \
     S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
 ENTRYPOINT ["app-manager-entrypoint"]
