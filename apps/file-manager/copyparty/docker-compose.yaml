@@ -11,7 +11,7 @@ services:
       - copyparty_config:/cfg
 
   copyparty:
-    image: copyparty/ac:1.20.26
+    image: copyparty/ac:1.20.28
     restart: always
     user: "1000:1000"
     depends_on:
@@ -27,6 +27,8 @@ services:
       - "8081"
       - --http-only
       - --rp-loc=/files
+      # Enhanced video player extension, installed into the data volume by the init container.
+      - --js-browser=/files/.res/videojs-enhanced.js
       - --xff-src=lan
       - --idp-h-usr=Remote-User
       - --idp-h-grp=Remote-Groups
