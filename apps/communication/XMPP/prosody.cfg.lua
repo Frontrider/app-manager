@@ -46,18 +46,12 @@ ldap_tls = (env("PROSODY_LDAP_TLS", "false") == "true")
 allow_registration = false
 c2s_require_encryption = false
 allow_unencrypted_plain_auth = true
--- Federation is intentionally open to any peer reachable through the private
--- overlay. Membership is enforced by the overlay ACL, not by an s2s allowlist.
--- The overlay provides transport encryption, so Prosody itself does not need
--- certificates or certificate validation between nodes. Dialback authenticates
--- the remote domain.
+-- The VPN provides transport encryption. There is no TLS listener and Prosody
+-- does not have certificates. Dialback authenticates federated domains.
 s2s_require_encryption = false
 s2s_secure_auth = false
--- Caddy terminates client TLS for BOSH/WebSocket and for direct TLS on 5223.
--- Prosody itself has no certificates; federation uses plaintext s2s with
--- dialback inside the private overlay.
-consider_bosh_secure = true
-consider_websocket_secure = true
+consider_bosh_secure = false
+consider_websocket_secure = false
 local private_networks = {
     "127.0.0.1",
     "::1",
@@ -67,20 +61,8 @@ local private_networks = {
 }
 trusted_proxies = private_networks
 
--- Caddy exposes the native client ports and forwards plaintext XMPP here with
--- a PROXY header. Keep this port internal: any peer that can reach it can
--- spoof the original client address.
-proxy_port_mappings = {
-    [15222] = "c2s",
-}
-proxy_trusted_proxies = private_networks
--- Marks proxied s2s connections as secure. Only relevant for s2s carried
--- through mod_net_proxy; the direct 5269 listener uses dialback instead.
-proxy_secure_in = true
-
--- Caddy exposes both native client ports. Direct TLS on 5223 is terminated by
--- Caddy and forwarded through the PROXY listener below. Plaintext c2s on 5222
--- is a normal Prosody listener so clients that cannot use TLS can connect.
+-- Plaintext client-to-server listener. Caddy proxies raw TCP to this port;
+-- there is no TLS and no PROXY protocol on the client path.
 c2s_ports = { 5222 }
 -- Server-to-server federation for the private overlay.
 s2s_ports = { 5269 }
@@ -91,7 +73,6 @@ http_host = domain
 http_external_url = scheme .. "://" .. public_domain .. "/prosody/"
 
 modules_enabled = {
-    "net_proxy",
     "disco",
     "roster",
     "saslauth",
