@@ -43,11 +43,9 @@ services:
       # TLS with the domain certificate and forwards plaintext XMPP to Prosody
       # with a PROXY header so the real client address is preserved.
       - "caddy_1="
-      # Plaintext c2s for clients that do not support TLS. Caddy adds a PROXY
-      # header so Prosody sees the real client address. The VPN provides
-      # transport encryption; Prosody still permits unencrypted authentication.
-      - "caddy_1.layer4.:5222.route.proxy={{upstreams 15222}}"
-      - "caddy_1.layer4.:5222.route.proxy.proxy_protocol=v1"
+      # Plaintext c2s for clients that do not support TLS. This is a normal
+      # Prosody c2s listener; no PROXY header is involved.
+      - "caddy_1.layer4.:5222.route.proxy={{upstreams 5222}}"
       - "caddy_1.layer4.:5223.route.0_tls="
       - "caddy_1.layer4.:5223.route.1_proxy={{upstreams 15222}}"
       - "caddy_1.layer4.:5223.route.1_proxy.proxy_protocol=v1"

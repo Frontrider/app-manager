@@ -78,10 +78,10 @@ proxy_trusted_proxies = private_networks
 -- through mod_net_proxy; the direct 5269 listener uses dialback instead.
 proxy_secure_in = true
 
--- Caddy exposes both native client ports: direct TLS on 5223 and plaintext
--- c2s on 5222 for clients that cannot use TLS. Both routes forward to the
--- PROXY listener below, which preserves the real client address.
-c2s_ports = {}
+-- Caddy exposes both native client ports. Direct TLS on 5223 is terminated by
+-- Caddy and forwarded through the PROXY listener below. Plaintext c2s on 5222
+-- is a normal Prosody listener so clients that cannot use TLS can connect.
+c2s_ports = { 5222 }
 -- Server-to-server federation for the private overlay.
 s2s_ports = { 5269 }
 http_ports = { 5280 }
@@ -118,6 +118,7 @@ modules_enabled = {
     "websocket",
     "http_altconnect",
     "mam",
+    "offline",
 }
 
 modules_disabled = {
