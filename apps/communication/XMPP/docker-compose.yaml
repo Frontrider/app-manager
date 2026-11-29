@@ -41,14 +41,18 @@ services:
       - "caddy.9_handle.1_reverse_proxy.header_up=Host {http.request.host}"
       # Native XMPP clients use direct TLS on 5223 (XEP-0368). Caddy terminates
       # TLS with the domain certificate and forwards plaintext XMPP to Prosody
-      # with a PROXY header so the real client address is preserved. The core
-      # Caddy container must also publish TCP 5223 and have the domain cert.
+      # with a PROXY header so the real client address is preserved.
       - "caddy_1="
+      # Plaintext c2s for clients that do not support TLS. Caddy adds a PROXY
+      # header so Prosody sees the real client address. The VPN provides
+      # transport encryption; Prosody still permits unencrypted authentication.
+      - "caddy_1.layer4.:5222.route.proxy={{upstreams 15222}}"
+      - "caddy_1.layer4.:5222.route.proxy.proxy_protocol=v1"
       - "caddy_1.layer4.:5223.route.0_tls="
       - "caddy_1.layer4.:5223.route.1_proxy={{upstreams 15222}}"
       - "caddy_1.layer4.:5223.route.1_proxy.proxy_protocol=v1"
       # Private federation: plaintext s2s inside the overlay, authenticated by
-      # dialback. The core Caddy must publish TCP 5269 on the overlay.
+      # dialback. Caddy exposes TCP 5269 on the VPN.
       - "caddy_1.layer4.:5269.route.proxy={{upstreams 5269}}"
 
   xmpp-web:

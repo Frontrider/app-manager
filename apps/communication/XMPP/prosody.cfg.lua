@@ -67,9 +67,9 @@ local private_networks = {
 }
 trusted_proxies = private_networks
 
--- Caddy terminates TLS on 5223 and forwards plaintext XMPP here with a PROXY
--- header. Keep this port internal: any peer that can reach it can spoof the
--- original client address.
+-- Caddy exposes the native client ports and forwards plaintext XMPP here with
+-- a PROXY header. Keep this port internal: any peer that can reach it can
+-- spoof the original client address.
 proxy_port_mappings = {
     [15222] = "c2s",
 }
@@ -78,8 +78,9 @@ proxy_trusted_proxies = private_networks
 -- through mod_net_proxy; the direct 5269 listener uses dialback instead.
 proxy_secure_in = true
 
--- Only the PROXY protocol listener is used for native clients; there is no
--- direct plaintext XMPP listener.
+-- Caddy exposes both native client ports: direct TLS on 5223 and plaintext
+-- c2s on 5222 for clients that cannot use TLS. Both routes forward to the
+-- PROXY listener below, which preserves the real client address.
 c2s_ports = {}
 -- Server-to-server federation for the private overlay.
 s2s_ports = { 5269 }
