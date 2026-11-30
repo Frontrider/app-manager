@@ -1,4 +1,5 @@
 {
   "website": "https://prosody.im/",
+  "caddy_path": "/xmpp-web/",
   "restart-on-config-change": true
 }

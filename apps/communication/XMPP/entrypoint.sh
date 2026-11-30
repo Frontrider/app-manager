@@ -1,16 +1,12 @@
 #!/bin/sh
 set -eu
 
-domain_file=/global-env/DOMAIN
-if [ ! -s "$domain_file" ]; then
-    domain_file=/global-env/domain
-fi
-if [ ! -r "$domain_file" ]; then
-    echo "The global environment domain file is missing or unreadable." >&2
+if [ -z "${DOMAIN:-}" ]; then
+    echo "DOMAIN is not set." >&2
     exit 1
 fi
 
-raw_domain=$(tr -d '[:space:]' < "$domain_file")
+raw_domain=$DOMAIN
 
 # The core may publish a full origin such as https://example.com:8443/.
 case "$raw_domain" in

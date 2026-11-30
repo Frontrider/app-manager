@@ -48,6 +48,8 @@ services:
       nextcloud-db:
         condition: service_healthy
     environment:
+      DOMAIN: "${DOMAIN}"
+      HTTPS_ENABLED: "${HTTPS_ENABLED}"
       MYSQL_HOST: nextcloud-db
       MYSQL_DATABASE_FILE: /run/secrets/nextcloud_db_name
       MYSQL_USER_FILE: /run/secrets/nextcloud_db_user
@@ -58,7 +60,12 @@ services:
       - nextcloud_app:/var/www/html
       - nextcloud_data:/var/www/html/data
       - nextcloud_secrets:/run/secrets:ro
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
     healthcheck:
       test: ["CMD", "curl", "--silent", "--fail", "http://127.0.0.1/status.php"]
       interval: 30s

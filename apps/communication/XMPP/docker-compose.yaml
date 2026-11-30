@@ -9,6 +9,29 @@ services:
     network_mode: none
     volumes:
       - prosody_data:/var/lib/prosody
+  xmpp-web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+    image: localhost-xmpp-web:latest
+    restart: unless-stopped
+    networks:
+      - internal
+    environment:
+      APP_WS: "ws://${DOMAIN}/prosody/xmpp-websocket"
+      APP_DEFAULT_DOMAIN: "${DOMAIN}"
+      APP_DEFAULT_MUC: "conference.${DOMAIN}"
+      APP_REGISTERED_ACCESS: "1"
+      APP_GUEST_ACCESS: "0"
+      APP_HTTP_AUTODISCOVERY: "0"
+      APP_IS_STYLING_DISABLED: "0"
+      APP_HAS_SENDING_ENTER_KEY: "0"
+    labels:
+      - "caddy=:90"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      - "caddy.6_redir=/xmpp-web /xmpp-web/ permanent"
+      - "caddy.6_handle_path=/xmpp-web/*"
+      - "caddy.6_handle_path.0_reverse_proxy={{upstreams 80}}"
 
   prosody:
     build:
@@ -18,9 +41,16 @@ services:
     depends_on:
       prosody-init:
         condition: service_completed_successfully
+    environment:
+      DOMAIN: "${DOMAIN}"
     volumes:
       - prosody_data:/var/lib/prosody
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
     networks:
       - internal
     labels:

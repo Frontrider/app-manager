@@ -34,7 +34,12 @@ services:
       LDAP_START_TLS: "${LDAP_START_TLS:-false}"
     volumes:
       - dokuwiki_storage:/storage
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
     healthcheck:
       test: ["CMD", "curl", "--silent", "--fail-with-body", "http://127.0.0.1:8080/health.php"]
       interval: 30s

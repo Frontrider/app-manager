@@ -62,7 +62,12 @@ services:
     volumes:
       - data:/data
       - sftpgo_state:/var/lib/sftpgo
-      - global-env:/var/environment/global-env:ro
+      - type: volume
+        source: global-env
+        target: /var/environment/global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
 
 volumes:
   data:

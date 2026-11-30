@@ -17,7 +17,12 @@ services:
     volumes:
       - data:/Data
       - calibre_config:/config
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
 
   # Import LLDAP settings and users into CWA's app.db before the web service starts.
   calibre-web-ldap:

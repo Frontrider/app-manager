@@ -225,8 +225,9 @@ class ApplicationController extends BaseController
                 $message = $app['name'] . ' restarted.';
                 $pending = $app['name'] . ' is restarting. This can take a while.';
             } else {
-                $deployment->uninstall($app);
+                $operation = static fn () => $deployment->uninstall($app);
                 $message = $app['name'] . ' stopped.';
+                $pending = $app['name'] . ' is stopping. This can take a while.';
             }
             $level = 'success';
 

@@ -1,24 +1,19 @@
 #!/bin/sh
 set -eu
 
-domain_file=/global-env/domain
-if [ ! -f "$domain_file" ]; then
-    domain_file=/global-env/DOMAIN
-fi
-if [ ! -r "$domain_file" ]; then
-    echo "The global environment domain file is missing or unreadable." >&2
+if [ -z "${DOMAIN:-}" ]; then
+    echo "DOMAIN is not set." >&2
     exit 1
 fi
 
-domain=$(tr -d '[:space:]' < "$domain_file")
+domain=$DOMAIN
 if ! printf '%s\n' "$domain" | grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$'; then
     echo "The global environment domain is invalid." >&2
     exit 1
 fi
 
 scheme=https
-https_file=/global-env/HTTPS_ENABLED
-if [ -f "$https_file" ] && [ "$(tr -d '[:space:]' < "$https_file")" = "off" ]; then
+if [ "${HTTPS_ENABLED:-on}" = "off" ]; then
     scheme=http
 fi
 

@@ -483,18 +483,85 @@ class Deployment
         }
 
         $logFile = $logOutput ? $this->deploymentLogPath($app) : null;
+        $values = [];
+        $domain = $this->domain();
+        if ($domain !== null) {
+            $values['DOMAIN'] = $domain;
+        }
+        $httpsEnabled = $this->httpsEnabled();
+        if ($httpsEnabled !== null) {
+            $values['HTTPS_ENABLED'] = $httpsEnabled;
+        }
+
         $saved = $this->savedEnvironmentPath($app);
         if ($environment === null || ! is_file($saved)) {
-            $this->docker->run(array_merge($command, $arguments), null, false, $logFile);
+            $this->docker->run(array_merge($command, $arguments), $values, false, $logFile);
             return;
         }
 
         array_push($command, '--env-file', $saved);
-        $values = [];
         foreach ($this->environmentFields($app) as $name => $field) {
             $values[$name] = $field['value'];
         }
         $this->docker->run(array_merge($command, $arguments), $values, false, $logFile);
+    }
+
+    /**
+     * Host[:port] from the shared domain file, used to interpolate ${DOMAIN}
+     * in catalog Compose files.
+     */
+    private function domain(): ?string
+    {
+        $domain = getenv('DOMAIN');
+        if ($domain === false || trim($domain) === '') {
+            $directory = getenv('DOMAIN_DIRECTORY') ?: '/var/environment/global-env';
+            $file = rtrim($directory, '/') . '/domain';
+            if (! is_file($file)) {
+                $file = rtrim($directory, '/') . '/DOMAIN';
+            }
+            if (! is_file($file) || ! is_readable($file)) {
+                return null;
+            }
+            $contents = file_get_contents($file);
+            if ($contents === false) {
+                return null;
+            }
+            $domain = $contents;
+        }
+
+        $domain = trim($domain);
+        if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $domain)) {
+            $domain = substr($domain, strpos($domain, '://') + 3);
+        }
+        $domain = explode('/', $domain, 2)[0];
+        $domain = rtrim($domain, '.');
+
+        return $domain === '' ? null : $domain;
+    }
+
+    /**
+     * The shared HTTPS_ENABLED flag, used to interpolate ${HTTPS_ENABLED}
+     * in catalog Compose files.
+     */
+    private function httpsEnabled(): ?string
+    {
+        $value = getenv('HTTPS_ENABLED');
+        if ($value === false || trim($value) === '') {
+            $directory = getenv('DOMAIN_DIRECTORY') ?: '/var/environment/global-env';
+            $file = rtrim($directory, '/') . '/HTTPS_ENABLED';
+            if (! is_file($file) || ! is_readable($file)) {
+                return null;
+            }
+            $contents = file_get_contents($file);
+            if ($contents === false) {
+                return null;
+            }
+            $value = $contents;
+        }
+
+        $value = strtolower(trim($value));
+
+        return in_array($value, ['on', 'off'], true) ? $value : null;
     }
 
     /**

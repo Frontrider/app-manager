@@ -12,7 +12,12 @@ services:
     volumes:
       - data:/data
       - jellyfin_data:/config
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
     # Reuse the shared network instead of letting Compose create a project
     # bridge, which changes host interfaces while the start request is open.
     networks:
@@ -46,7 +51,12 @@ services:
       - "8096:8096"
     volumes:
       - jellyfin_data:/config
-      - global-env:/global-env:ro
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
       - type: volume
         source: data
         target: /data/videos

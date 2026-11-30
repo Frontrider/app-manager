@@ -42,7 +42,9 @@ services:
       caddy.1_handle.1_reverse_proxy.transport.capture_stderr: ""
       caddy.1_handle.1_reverse_proxy.transport.env: "HTTPS ${FASTCGI_HTTPS:-on}"
     environment:
-      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-development}"
+      # The built image is a production image. Do not default to development
+      # here; that would enable CI_DEBUG and detailed error output at runtime.
+      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-production}"
       DOMAIN_DIRECTORY: /var/environment/global-env
       APP_SCHEME: "${APP_SCHEME:-https}"
       # Resolve only the Caddy container's address on the shared network.

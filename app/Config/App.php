@@ -8,6 +8,11 @@ class App extends BaseConfig
 {
     public static function httpsDisabled(): bool
     {
+        $value = getenv('HTTPS_ENABLED');
+        if ($value !== false && trim($value) !== '') {
+            return strtolower(trim($value)) === 'off';
+        }
+
         $directory = getenv('DOMAIN_DIRECTORY') ?: '/var/environment/global-env';
         $file = rtrim($directory, '/') . '/HTTPS_ENABLED';
         if (! file_exists($file)) {
