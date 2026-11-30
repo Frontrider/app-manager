@@ -47,21 +47,6 @@ services:
       # dialback. Caddy exposes TCP 5269 on the VPN.
       - "caddy_1.layer4.:5269.route.proxy={{upstreams 5269}}"
 
-  xmpp-web:
-    build:
-      context: .
-      dockerfile: web.Dockerfile
-    image: localhost-xmpp-web:latest
-    restart: unless-stopped
-    networks:
-      - internal
-    labels:
-      - "caddy=:90"
-      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
-      - "caddy.6_redir=/xmpp-web /xmpp-web/ permanent"
-      - "caddy.6_handle_path=/xmpp-web/*"
-      - "caddy.6_handle_path.0_reverse_proxy={{upstreams 80}}"
-
 volumes:
   prosody_data:
     driver: local
