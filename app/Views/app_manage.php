@@ -19,15 +19,29 @@ $categoryUrl = site_url('category/' . implode('/', array_map(
         ]) ?>
 
         <div class="buttons mb-5">
-            <form action="<?= esc(site_url('apps/' . $app['id'] . '/uninstall'), 'attr') ?>" method="post">
+            <?php if ($isRunning === true): ?>
+                <form action="<?= esc(site_url('apps/' . $app['id'] . '/uninstall'), 'attr') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <button class="button is-warning is-light" type="submit">Stop application</button>
+                </form>
+                <form action="<?= esc(site_url('apps/' . $app['id'] . '/restart'), 'attr') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <button class="button is-info is-light" type="submit">Restart containers</button>
+                </form>
+            <?php else: ?>
+                <button class="button is-primary" type="button"
+                        hx-get="<?= esc(site_url('apps/' . $app['id'] . '/configure'), 'attr') ?>"
+                        hx-target="#modal-container"
+                        hx-swap="innerHTML"
+                        hx-indicator="#modal-loading"
+                        hx-disabled-elt="this"
+                        <?= ($isRunning === false && $blockedBy === null) ? '' : 'disabled' ?>>Start application</button>
+            <?php endif ?>
+            <form action="<?= esc(site_url('apps/' . $app['id'] . '/refresh'), 'attr') ?>" method="post">
                 <?= csrf_field() ?>
-                <button class="button is-warning is-light" type="submit"
-                    <?= $isRunning === true ? '' : 'disabled' ?>>Stop application</button>
-            </form>
-            <form action="<?= esc(site_url('apps/' . $app['id'] . '/restart'), 'attr') ?>" method="post">
-                <?= csrf_field() ?>
-                <button class="button is-info is-light" type="submit"
-                    <?= $isRunning === true ? '' : 'disabled' ?>>Restart containers</button>
+                <button class="button is-link is-light" type="submit"
+                        title="Pull, rebuild, and recreate all containers for this application."
+                        <?= ($isRunning === null || $blockedBy !== null) ? 'disabled' : '' ?>>Rebuild containers</button>
             </form>
             <button class="button is-danger is-light" type="button"
                     hx-get="<?= esc(site_url('apps/' . $app['id'] . '/delete-data'), 'attr') ?>"

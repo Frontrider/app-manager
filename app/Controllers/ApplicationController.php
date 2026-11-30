@@ -119,7 +119,7 @@ class ApplicationController extends BaseController
         $session->setFlashdata($level, $message);
         $session->close();
 
-        return redirect()->to(site_url('activity'))->withCookies();
+        return redirect()->to(site_url('apps/' . $id . '/manage'))->withCookies();
     }
 
     public function confirmDeleteData(string $id): ResponseInterface
