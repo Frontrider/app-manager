@@ -44,7 +44,7 @@ final class SidebarTest extends CIUnitTestCase
         $body = $result->response()->getBody();
         $this->assertSame(
             [
-                ['name' => 'Docs', 'href' => '/docs/'],
+                ['name' => 'Documentation', 'href' => '/docs/'],
                 ['name' => $app['name'], 'href' => $app['caddyPath']],
             ],
             json_decode($body, true, 512, JSON_THROW_ON_ERROR),
@@ -58,7 +58,7 @@ final class SidebarTest extends CIUnitTestCase
         $result = $this->get('sidebar');
         $result->assertStatus(200);
         $this->assertSame(
-            [['name' => 'Docs', 'href' => '/docs/']],
+            [['name' => 'Documentation', 'href' => '/docs/']],
             json_decode($result->response()->getBody(), true, 512, JSON_THROW_ON_ERROR),
         );
     }
@@ -73,7 +73,7 @@ final class SidebarTest extends CIUnitTestCase
         $result = $this->get('sidebar');
         $result->assertStatus(200);
         $this->assertSame(
-            [['name' => 'Docs', 'href' => '/docs/']],
+            [['name' => 'Documentation', 'href' => '/docs/']],
             json_decode($result->response()->getBody(), true, 512, JSON_THROW_ON_ERROR),
         );
     }

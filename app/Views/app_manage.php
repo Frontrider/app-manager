@@ -26,6 +26,7 @@ $categoryUrl = site_url('category/' . implode('/', array_map(
                 </form>
                 <form action="<?= esc(site_url('apps/' . $app['id'] . '/restart'), 'attr') ?>" method="post">
                     <?= csrf_field() ?>
+                    <input type="hidden" name="return_to" value="manage">
                     <button class="button is-info is-light" type="submit">Restart containers</button>
                 </form>
             <?php else: ?>
@@ -39,6 +40,7 @@ $categoryUrl = site_url('category/' . implode('/', array_map(
             <?php endif ?>
             <form action="<?= esc(site_url('apps/' . $app['id'] . '/refresh'), 'attr') ?>" method="post">
                 <?= csrf_field() ?>
+                <input type="hidden" name="return_to" value="manage">
                 <button class="button is-link is-light" type="submit"
                         title="Pull, rebuild, and recreate all containers for this application."
                         <?= ($isRunning === null || $blockedBy !== null) ? 'disabled' : '' ?>>Rebuild containers</button>

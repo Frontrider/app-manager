@@ -256,7 +256,9 @@ class ApplicationController extends BaseController
         }
 
         $destination = site_url('/');
-        if ($category !== null) {
+        if ($this->request->getPost('return_to') === 'manage') {
+            $destination = site_url('apps/' . $id . '/manage');
+        } elseif ($category !== null) {
             $destination = site_url('category/' . implode('/', array_map('rawurlencode', explode(' / ', $category))));
         }
 
