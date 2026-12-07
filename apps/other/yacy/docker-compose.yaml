@@ -1,0 +1,31 @@
+services:
+  yacy:
+    image: yacy/yacy_search_server:latest
+    restart: unless-stopped
+    networks:
+      - internal
+    volumes:
+      - yacy_data:/opt/yacy_search_server/DATA
+    labels:
+      caddy: ':90'
+      caddy_ingress_network: "${CADDY_NETWORK:-localhost_internal}"
+      caddy.@yacy_admin.path_regexp: '_p\.'
+      caddy.@yacy_admin_denied.path_regexp: '_p\.'
+      caddy.@yacy_admin_denied.not.header_regexp: 'Remote-Groups (^|,)lldap_admin(,|$$)'
+      caddy.12_redir: '/yacy /yacy/ permanent'
+      caddy.12_handle_path: '/yacy/*'
+      caddy.12_handle_path.0_forward_auth: '@yacy_admin 127.0.0.1:9091'
+      caddy.12_handle_path.0_forward_auth.uri: '/auth/api/authz/forward-auth'
+      caddy.12_handle_path.0_forward_auth.copy_headers: 'Remote-User Remote-Groups Remote-Name Remote-Email'
+      caddy.12_handle_path.1_respond: '@yacy_admin_denied "YaCy administration is only available to administrators." 403'
+      caddy.12_handle_path.4_reverse_proxy: '{{upstreams 8090}}'
+      caddy.12_handle_path.4_reverse_proxy.header_up: 'Accept-Encoding identity'
+
+volumes:
+  yacy_data:
+    driver: local
+
+networks:
+  internal:
+    external: true
+    name: "${CADDY_NETWORK:-localhost_internal}"

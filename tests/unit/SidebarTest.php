@@ -63,6 +63,25 @@ final class SidebarTest extends CIUnitTestCase
         );
     }
 
+    public function testRunningAppWithPortIsExposedByPort(): void
+    {
+        $apps = array_column((new ApplicationModel())->catalog(), null, 'path');
+        $app = $apps['home-automation/home-assistant/docker-compose.yaml'];
+        $this->assertNull($app['caddyPath']);
+        $this->assertSame(8123, $app['port']);
+        putenv('SIDEBAR_TEST_PROJECT=' . $app['project']);
+
+        $result = $this->get('sidebar');
+        $result->assertStatus(200);
+        $this->assertSame(
+            [
+                ['name' => 'Documentation', 'href' => '/docs/'],
+                ['name' => 'Home Assistant', 'port' => 8123],
+            ],
+            json_decode($result->response()->getBody(), true, 512, JSON_THROW_ON_ERROR),
+        );
+    }
+
     public function testRunningGameServerWithoutWebInterfaceIsOmitted(): void
     {
         $apps = array_column((new ApplicationModel())->catalog(), null, 'path');

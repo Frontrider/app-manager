@@ -7,6 +7,6 @@
     { "action": "shell", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*example.com*", "effect": "deny" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
-
+    { "action": "webfetch", "resource": "https://api.github.com/repos/Frontrider/app-manager/*", "effect": "deny" }
   ]
 }

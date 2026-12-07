@@ -1,8 +1,6 @@
 services:
   copyparty-init:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-copyparty-init:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     network_mode: none

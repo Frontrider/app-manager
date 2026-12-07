@@ -1,0 +1,324 @@
+{
+  "images": [
+    {
+      "name": "app-manager",
+      "repository": "app-manager",
+      "context": ".",
+      "dockerfile": "Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "app/**",
+        "public/**",
+        "docker/s6/**",
+        "docker/entrypoint.sh",
+        "docker/fpm.conf",
+        "docker/php.ini",
+        "docs/**",
+        "Dockerfile",
+        ".dockerignore",
+        "composer.json",
+        "composer.lock",
+        "spark",
+        "preload.php"
+      ]
+    },
+    {
+      "name": "prosody-init",
+      "repository": "app-manager-prosody-init",
+      "context": "images/communication/XMPP",
+      "dockerfile": "images/communication/XMPP/init.Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/communication/XMPP/**"
+      ]
+    },
+    {
+      "name": "xmpp-web",
+      "repository": "app-manager-xmpp-web",
+      "context": "images/communication/XMPP",
+      "dockerfile": "images/communication/XMPP/web.Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/communication/XMPP/**"
+      ]
+    },
+    {
+      "name": "prosody",
+      "repository": "app-manager-prosody",
+      "context": "images/communication/XMPP",
+      "dockerfile": "images/communication/XMPP/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/communication/XMPP/**"
+      ]
+    },
+    {
+      "name": "dokuwiki",
+      "repository": "app-manager-dokuwiki",
+      "context": "images/documentation/DokuWiki",
+      "dockerfile": "images/documentation/DokuWiki/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/documentation/DokuWiki/**"
+      ]
+    },
+    {
+      "name": "forgejo",
+      "repository": "app-manager-forgejo",
+      "context": "images/other/forgejo",
+      "dockerfile": "images/other/forgejo/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/forgejo/**"
+      ]
+    },
+    {
+      "name": "obs-bridge",
+      "repository": "app-manager-obs-bridge",
+      "context": "images/other/obs-bridge",
+      "dockerfile": "images/other/obs-bridge/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/obs-bridge/**"
+      ]
+    },
+    {
+      "name": "php-server",
+      "repository": "app-manager-php-server",
+      "context": "images/other/PHP-Server",
+      "dockerfile": "images/other/PHP-Server/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/PHP-Server/**"
+      ]
+    },
+    {
+      "name": "rqbit",
+      "repository": "app-manager-rqbit",
+      "context": "images/sharing/rqbit",
+      "dockerfile": "images/sharing/rqbit/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/sharing/rqbit/**"
+      ]
+    },
+    {
+      "name": "0-ad",
+      "repository": "app-manager-0-ad",
+      "context": "images/games/0-ad",
+      "dockerfile": "images/games/0-ad/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/0-ad/**"
+      ]
+    },
+    {
+      "name": "bedrockconnect",
+      "repository": "app-manager-bedrockconnect",
+      "context": "images/games/bedrockconnect",
+      "dockerfile": "images/games/bedrockconnect/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/bedrockconnect/**"
+      ]
+    },
+    {
+      "name": "freeorion",
+      "repository": "app-manager-freeorion",
+      "context": "images/games/freeorion",
+      "dockerfile": "images/games/freeorion/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/freeorion/**"
+      ]
+    },
+    {
+      "name": "geysermc",
+      "repository": "app-manager-geysermc",
+      "context": "images/games/geysermc",
+      "dockerfile": "images/games/geysermc/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/geysermc/**"
+      ]
+    },
+    {
+      "name": "ioquake3",
+      "repository": "app-manager-ioquake3",
+      "context": "images/games/ioquake3",
+      "dockerfile": "images/games/ioquake3/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/ioquake3/**"
+      ]
+    },
+    {
+      "name": "mindustry",
+      "repository": "app-manager-mindustry",
+      "context": "images/games/mindustry",
+      "dockerfile": "images/games/mindustry/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/mindustry/**"
+      ]
+    },
+    {
+      "name": "openarena",
+      "repository": "app-manager-openarena",
+      "context": "images/games/openarena",
+      "dockerfile": "images/games/openarena/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/openarena/**"
+      ]
+    },
+    {
+      "name": "openttd",
+      "repository": "app-manager-openttd",
+      "context": "images/games/openttd",
+      "dockerfile": "images/games/openttd/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/games/openttd/**"
+      ]
+    },
+    {
+      "name": "home-assistant",
+      "repository": "app-manager-home-assistant",
+      "context": "images/home-automation/home-assistant",
+      "dockerfile": "images/home-automation/home-assistant/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/home-automation/home-assistant/**"
+      ]
+    },
+    {
+      "name": "calibre-web-ldap",
+      "repository": "app-manager-calibre-web-ldap",
+      "context": "images/media/calibre-web",
+      "dockerfile": "images/media/calibre-web/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/calibre-web/**"
+      ]
+    },
+    {
+      "name": "copyparty-init",
+      "repository": "app-manager-copyparty-init",
+      "context": "images/media/copyparty",
+      "dockerfile": "images/media/copyparty/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/copyparty/**"
+      ]
+    },
+    {
+      "name": "sftpgo-init",
+      "repository": "app-manager-sftpgo-init",
+      "context": "images/media/sftpgo",
+      "dockerfile": "images/media/sftpgo/Dockerfile",
+      "target": "permissions",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/sftpgo/**"
+      ]
+    },
+    {
+      "name": "sftpgo",
+      "repository": "app-manager-sftpgo",
+      "context": "images/media/sftpgo",
+      "dockerfile": "images/media/sftpgo/Dockerfile",
+      "target": "app",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/sftpgo/**"
+      ]
+    },
+    {
+      "name": "tiny-file-manager-init",
+      "repository": "app-manager-tiny-file-manager-init",
+      "context": "images/media/tiny-file-manager",
+      "dockerfile": "images/media/tiny-file-manager/Dockerfile",
+      "target": "permissions",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/tiny-file-manager/**"
+      ]
+    },
+    {
+      "name": "tiny-file-manager",
+      "repository": "app-manager-tiny-file-manager",
+      "context": "images/media/tiny-file-manager",
+      "dockerfile": "images/media/tiny-file-manager/Dockerfile",
+      "target": "app",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/tiny-file-manager/**"
+      ]
+    },
+    {
+      "name": "jellyfin-init",
+      "repository": "app-manager-jellyfin-init",
+      "context": "images/media/jelylfin",
+      "dockerfile": "images/media/jelylfin/Dockerfile",
+      "target": "init",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/jelylfin/**"
+      ]
+    },
+    {
+      "name": "jellyfin",
+      "repository": "app-manager-jellyfin",
+      "context": "images/media/jelylfin",
+      "dockerfile": "images/media/jelylfin/Dockerfile",
+      "target": "app",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/media/jelylfin/**"
+      ]
+    },
+    {
+      "name": "nextcloud-init",
+      "repository": "app-manager-nextcloud-init",
+      "context": "images/other/nextcloud",
+      "dockerfile": "images/other/nextcloud/init.Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/nextcloud/**"
+      ]
+    },
+    {
+      "name": "nextcloud",
+      "repository": "app-manager-nextcloud",
+      "context": "images/other/nextcloud",
+      "dockerfile": "images/other/nextcloud/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/nextcloud/**"
+      ]
+    }
+  ]
+}

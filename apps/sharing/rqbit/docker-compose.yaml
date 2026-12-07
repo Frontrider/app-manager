@@ -9,9 +9,7 @@ services:
       - rqbit_state:/state
 
   rqbit:
-    build:
-      context: .
-    image: localhost-rqbit:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-rqbit:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     # Configure DNS as root; the entrypoint runs rqbit as UID/GID 1000.
     user: "0:0"

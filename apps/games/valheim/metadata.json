@@ -1,3 +1,10 @@
 {
-  "website": "https://www.valheimgame.com/"
+  "website": "https://www.valheimgame.com/",
+  "compatibility": {
+    "platform": {
+      "arm64": false,
+      "amd64": true
+    },
+    "docker_required": false
+  }
 }

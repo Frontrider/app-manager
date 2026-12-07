@@ -1,0 +1,16 @@
+# Public URL scheme used by Vaultwarden. Set to "http" for an HTTP-only stack.
+VAULTWARDEN_SCHEME=https
+
+# Vaultwarden admin API token. Use a long random value; it is also used by the
+# LDAP invitation sync. The Vaultwarden admin page accepts this token directly.
+ADMIN_TOKEN=
+
+# LLDAP group whose members are invited to Vaultwarden.
+VAULTWARDEN_LDAP_GROUP=vaultwarden
+
+# LDAP base DNs used by the invitation sync. Match your LLDAP configuration.
+LDAP_USER_BASE_DN=ou=people,dc=example,dc=com
+LDAP_GROUP_BASE_DN=ou=groups,dc=example,dc=com
+
+# Seconds between LDAP invitation checks.
+VAULTWARDEN_LDAP_SYNC_INTERVAL_SECONDS=300

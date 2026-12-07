@@ -18,3 +18,26 @@ Subdomains are explicitly not supported. I also see some companies cutting down 
 
 Anywherelan, noip etc. does not support subdomains while being some of the easier free options to use in your home, so the service has been adjusted for those.
 It also means that you only need to set up 1 domain, instead of several subdomains.
+
+# Container images
+
+Catalog Compose files use images published to Docker Hub instead of building
+locally. Image build sources live under `images/<category>/<app>/`; the
+catalog folders under `apps/` contain only deployment files. The
+`Build catalog images` workflow builds only the images whose files changed and
+publishes `latest` plus a commit tag for AMD64 and ARM64. The Docker Hub
+namespace defaults to `frontrider1`; set `APP_IMAGE_REGISTRY` and
+`APP_IMAGE_TAG` to use another namespace or pin a build.
+
+The workflow requires the `DOCKERHUB_USERNAME` repository variable or secret and
+the `DOCKERHUB_TOKEN` secret. `.github/images.json` lists every image, its build
+context, and the paths that trigger a rebuild.
+
+# Docker runner
+
+Application lifecycle commands (`up`/`down`) run through
+[compose-overlay](https://github.com/Frontrider/compose-overlay), which selects
+Docker Compose or the embedded udocker-compose backend. Set `COMPOSE_OVERLAY_BIN`
+to use a different binary and `COMPOSE_OVERLAY_DATA` to choose the folder for
+backend state such as udocker volume mappings. Container inspection, logs and
+the bulk stop action still use the Docker CLI.

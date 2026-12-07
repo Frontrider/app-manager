@@ -14,9 +14,7 @@ services:
       - data:/data
 
   php-site:
-    build:
-      context: .
-    image: localhost-php-server:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-php-server:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     user: "1000:1000"
     depends_on:

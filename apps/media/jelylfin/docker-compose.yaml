@@ -1,9 +1,7 @@
 services:
   # Prepare volume ownership before the non-root application starts.
   jellyfin-init:
-    build:
-      context: .
-      target: init
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-jellyfin-init:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "/seed.sh"]
@@ -24,9 +22,7 @@ services:
       - internal
 
   jellyfin:
-    build:
-      context: .
-      target: app
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-jellyfin:${APP_IMAGE_TAG:-latest}"
     restart: always
     user: "1000:1000"
     depends_on:

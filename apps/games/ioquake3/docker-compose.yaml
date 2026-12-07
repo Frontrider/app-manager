@@ -12,9 +12,7 @@ services:
     depends_on:
       data-init:
         condition: service_completed_successfully
-    build:
-      context: .
-    image: localhost-ioquake3:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-ioquake3:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     user: "1000:1000"
     env_file: env

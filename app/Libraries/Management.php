@@ -134,7 +134,7 @@ class Management
                         throw new RuntimeException('Could not set catalog file permissions.');
                     }
                 }
-                $existing = array_column($this->catalog->catalog(), null, 'path');
+                $existing = array_column($this->catalog->catalog(false), null, 'path');
                 $projectNames = [];
                 foreach ($existing as $app) {
                     $projectNames[$this->catalog->projectSlug($app['name'])] = true;
@@ -218,7 +218,7 @@ class Management
 
         return $this->lock->run(function () use ($name, $subpath, $compose, $slug): string {
             $relative = 'other/' . $slug . '/compose.yaml';
-            $apps = $this->catalog->catalog();
+            $apps = $this->catalog->catalog(false);
             $existing = array_column($apps, null, 'path');
             if (isset($existing[$relative])) {
                 throw new RuntimeException('An application named ' . $name . ' already exists.');

@@ -14,7 +14,8 @@ FROM php:8.4-fpm-bookworm AS php-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates curl libfcgi-bin libicu-dev libldap2-dev libonig-dev libzip-dev unzip xz-utils \
+        ca-certificates curl libfcgi-bin libicu-dev libldap2-dev libonig-dev libzip-dev \
+        python3 python3-venv unzip xz-utils \
     && docker-php-ext-install -j"$(nproc)" intl ldap mbstring opcache zip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -30,6 +31,7 @@ RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --opt
 FROM php-base AS runtime
 
 ARG S6_OVERLAY_VERSION=3.2.3.2
+ARG COMPOSE_OVERLAY_REF=master
 ARG TARGETARCH
 
 RUN set -eux; \
@@ -47,6 +49,11 @@ RUN set -eux; \
     tar -C / -Jxpf /tmp/s6-overlay-noarch.tar.xz; \
     tar -C / -Jxpf "/tmp/s6-overlay-${s6_arch}.tar.xz"; \
     rm -f /tmp/s6-overlay-*.tar.xz /tmp/s6-overlay-*.sha256
+
+RUN python3 -m venv /opt/compose-overlay \
+    && /opt/compose-overlay/bin/pip install --no-cache-dir --disable-pip-version-check \
+        "https://github.com/Frontrider/compose-overlay/archive/${COMPOSE_OVERLAY_REF}.tar.gz" \
+    && ln -s /opt/compose-overlay/bin/compose-overlay /usr/local/bin/compose-overlay
 
 COPY docker/s6/ /etc/s6-overlay/
 COPY --from=static-server /bin/busybox /usr/local/bin/busybox
@@ -68,8 +75,8 @@ COPY app ./app
 COPY public ./public
 COPY --from=documentation /docs/build /srv/documentation/docs
 COPY spark ./spark
-COPY apps /apps
 RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar writable/docker \
+        writable/compose-overlay \
     && chown -R www-data:www-data writable
 
 ENV CI_ENVIRONMENT=production \
@@ -77,6 +84,8 @@ ENV CI_ENVIRONMENT=production \
     DOCKER_BIN=/usr/local/bin/docker \
     DOCKER_HOST=unix:///var/run/docker.sock \
     DOCKER_CONFIG=/var/www/html/writable/docker \
+    COMPOSE_OVERLAY_BIN=/usr/local/bin/compose-overlay \
+    COMPOSE_OVERLAY_DATA=/var/www/html/writable/compose-overlay \
     S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
 ENTRYPOINT ["app-manager-entrypoint"]

@@ -1,9 +1,6 @@
 services:
   nextcloud-init:
-    build:
-      context: .
-      dockerfile: init.Dockerfile
-    image: localhost-nextcloud-init:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-nextcloud-init:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     network_mode: none
@@ -38,9 +35,7 @@ services:
       start_period: 30s
 
   nextcloud:
-    build:
-      context: .
-    image: localhost-nextcloud:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-nextcloud:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     depends_on:
       nextcloud-init:

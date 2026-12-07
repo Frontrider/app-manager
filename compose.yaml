@@ -1,8 +1,6 @@
 services:
   app-manager:
-    build:
-      context: .
-    image: app-manager:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     networks:
       - internal
@@ -73,9 +71,15 @@ services:
 
       # Apps are declared with singleton-tags in metadata.json: one running app per tag.
       APPS_DIR: /apps
+      # Catalog images are published to Docker Hub by the image workflow.
+      APP_IMAGE_REGISTRY: "${APP_IMAGE_REGISTRY:-frontrider1}"
+      APP_IMAGE_TAG: "${APP_IMAGE_TAG:-latest}"
       DOCKER_BIN: /usr/local/bin/docker
       DOCKER_HOST: unix:///var/run/docker.sock
       DOCKER_CONFIG: /var/www/html/writable/docker
+      COMPOSE_OVERLAY_BIN: /usr/local/bin/compose-overlay
+      COMPOSE_OVERLAY_DATA: /var/www/html/writable/compose-overlay
+      COMPOSE_OVERLAY_COMPOSE: "${COMPOSE_OVERLAY_COMPOSE:-auto}"
       # Passed to each app's own Compose library-setup service.
       KOMGA_API_KEY: "${KOMGA_API_KEY:-}"
     volumes:

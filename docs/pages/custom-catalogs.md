@@ -27,6 +27,24 @@ More information can be found here:
 
 https://docs.docker.com/compose/
 
+### Images
+
+Bundled applications use images published to Docker Hub; their Compose files do
+not build locally. Image build sources live under `images/<category>/<app>/`,
+while the catalog folders under `apps/` contain only deployment files such as
+Compose, metadata, environment values and documentation.
+
+The `Build catalog images` workflow reads `.github/images.json`, builds only the
+images whose listed files changed, and pushes `latest` plus a commit tag for
+AMD64 and ARM64.
+
+Compose files interpolate `APP_IMAGE_REGISTRY` (default `frontrider1`) and
+`APP_IMAGE_TAG` (default `latest`). Images are published as
+`<namespace>/app-manager-<name>`, with the manager itself as
+`<namespace>/app-manager`. Override the variables when using a different Docker
+Hub namespace or when pinning a specific build. Custom catalogs may still
+provide their own `build:` sections.
+
 Setup-managed configuration must be reapplied by the application container on
 every start, including Docker restarts. A completed one-shot setup dependency is
 not sufficient: Docker does not rerun it when restarting the application.
@@ -57,6 +75,13 @@ configuration:
   "protected": false,
   "singleton-tags": ["book-reader"],
   "restart-on-config-change": true,
+  "compatibility": {
+    "platform": {
+      "arm64": true,
+      "amd64": true
+    },
+    "docker_required": false
+  },
   "dependencies": [
     {
       "name": "calibre-web",
@@ -72,6 +97,7 @@ configuration:
 - `protected` marks applications that must not be shut down when the server is overloaded.
 - `singleton-tags` is a list of tags that make the application exclusive: starting it blocks every other application that shares a tag. This can be used to block ports, or have applications that share the same paths.
 - `restart-on-config-change` indicates that the application should be restarted after configuration or directory changes.
+- `compatibility` restricts where the application is shown. `platform` maps architecture names such as `arm64` and `amd64` to booleans; a `false` value hides the app on that architecture. Missing platform entries are treated as compatible. `docker_required` defaults to `false` and hides the app when a real Docker daemon is unavailable. The platform and Docker checks are written to `writable/compatibility.json` and reused until that file is removed.
 - `dependencies` lists applications that must be started before this one. `name` matches the app folder or display name, `category` selects the catalog category, and `required` defaults to `true` and controls whether a missing dependency blocks startup. Dependencies are started recursively, and dependencies that are already running are left alone.
 
 ### Caddy labels

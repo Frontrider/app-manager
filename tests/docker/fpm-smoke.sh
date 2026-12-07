@@ -68,6 +68,7 @@ docker exec "$container" sh -ec '
     [ "$found" = true ]
 '
 docker exec "$container" docker compose version
+docker exec "$container" compose-overlay --version
 docker exec "$container" php -r '
 foreach (["intl", "ldap", "mbstring", "fileinfo"] as $extension) {
     if (!extension_loaded($extension)) {

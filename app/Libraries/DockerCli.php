@@ -5,7 +5,8 @@ namespace App\Libraries;
 use RuntimeException;
 
 /**
- * Small wrapper around the Docker CLI.
+ * Small wrapper around a command-line tool, used here for Docker and
+ * compose-overlay.
  *
  * Output is written to temporary files instead of pipes so verbose image pulls
  * cannot fill a pipe and deadlock the PHP worker.
@@ -62,7 +63,7 @@ class DockerCli
             if (is_resource($logErrorHandle)) {
                 fclose($logErrorHandle);
             }
-            throw new RuntimeException('Could not create Docker output file.');
+            throw new RuntimeException('Could not create command output file.');
         }
         $stderrFile = tmpfile();
         if ($stderrFile === false) {
@@ -73,7 +74,7 @@ class DockerCli
             if (is_resource($logErrorHandle)) {
                 fclose($logErrorHandle);
             }
-            throw new RuntimeException('Could not create Docker error file.');
+            throw new RuntimeException('Could not create command error file.');
         }
 
         try {
@@ -86,7 +87,7 @@ class DockerCli
             ], $pipes, ROOTPATH, $environment === null ? null : array_replace(getenv(), $environment));
 
             if (! is_resource($process)) {
-                throw new RuntimeException('Could not start the Docker CLI.');
+                throw new RuntimeException('Could not start the command.');
             }
             fclose($pipes[0]);
             $status = proc_close($process);
@@ -101,7 +102,7 @@ class DockerCli
             $stdout = stream_get_contents($stdoutFile);
             $stderr = stream_get_contents($stderrFile);
             if ($stdout === false || $stderr === false) {
-                throw new RuntimeException('Could not read Docker command output.');
+                throw new RuntimeException('Could not read command output.');
             }
         } finally {
             fclose($stdoutFile);
@@ -127,7 +128,7 @@ class DockerCli
             } else {
                 $detail = trim($stderr !== '' ? $stderr : $stdout);
             }
-            throw new RuntimeException($detail === '' ? 'Docker command failed.' : $detail);
+            throw new RuntimeException($detail === '' ? 'Command failed.' : $detail);
         }
 
         return $logFile === null ? $stdout : '';

@@ -17,8 +17,19 @@ class Sidebar extends BaseController
         $links = [['name' => 'Documentation', 'href' => '/docs/']];
 
         foreach ($apps as $app) {
-            if ($running[$app['id']] && $app['caddyPath'] !== null) {
-                $links[] = ['name' => $app['name'], 'href' => $app['caddyPath']];
+            if (! $running[$app['id']]) {
+                continue;
+            }
+
+            $link = ['name' => $app['name']];
+            if ($app['caddyPath'] !== null) {
+                $link['href'] = $app['caddyPath'];
+            }
+            if ($app['port'] !== null) {
+                $link['port'] = $app['port'];
+            }
+            if (isset($link['href']) || isset($link['port'])) {
+                $links[] = $link;
             }
         }
 

@@ -26,9 +26,7 @@ services:
 
   # Import LLDAP settings and users into CWA's app.db before the web service starts.
   calibre-web-ldap:
-    build:
-      context: .
-    image: localhost-calibre-web-ldap:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-calibre-web-ldap:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "1000:1000"
     working_dir: /app/calibre-web-automated

@@ -1,8 +1,6 @@
 services:
   obs-bridge:
-    build:
-      context: .
-    image: localhost-obs-bridge:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-obs-bridge:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     user: "1000:1000"
     environment:

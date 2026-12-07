@@ -1,6 +1,12 @@
 #!/usr/bin/env php
 <?php
 
+function is_compose_call(array $argv): bool
+{
+    return str_starts_with($argv[1] ?? '', '-')
+        && (in_array('up', $argv, true) || in_array('down', $argv, true));
+}
+
 if (getenv('CATEGORY_TEST_ACTIVITY') !== false) {
     if (($argv[1] ?? '') === 'ps') {
         echo "activity-container\n";
@@ -23,7 +29,7 @@ if (getenv('CATEGORY_TEST_ACTIVITY') !== false) {
         exit(0);
     }
 }
-if (getenv('CATEGORY_TEST_OPERATION') && in_array($argv[1] ?? '', ['compose', 'stop'], true)) {
+if (getenv('CATEGORY_TEST_OPERATION') && (is_compose_call($argv) || ($argv[1] ?? '') === 'stop')) {
     $states = [];
     foreach (['starting', 'stopping', 'deleting'] as $state) {
         $path = dirname(__DIR__, 3) . '/writable/app-operations/' . getenv('CATEGORY_TEST_OPERATION') . '.' . $state;
@@ -57,16 +63,16 @@ if (($argv[1] ?? '') === 'ps') {
     if (getenv('CATEGORY_TEST_PROJECT')) {
         echo "category-container\n";
     }
-    if (($argv[1] ?? '') === 'logs') {
-        file_put_contents(getenv('CATEGORY_TEST_CALLS'), json_encode(array_slice($argv, 1)) . "\n", FILE_APPEND);
-        if (getenv('CATEGORY_TEST_VERBOSE')) {
-            fwrite(STDERR, "simulated log failure\n");
-            exit(1);
-        }
-        echo "2026-11-07T17:00:00Z server ready <script>alert(1)</script>\n";
-        fwrite(STDERR, "2026-11-07T17:00:01Z server warning\n");
-        exit(0);
+    exit(0);
+}
+if (($argv[1] ?? '') === 'logs') {
+    file_put_contents(getenv('CATEGORY_TEST_CALLS'), json_encode(array_slice($argv, 1)) . "\n", FILE_APPEND);
+    if (getenv('CATEGORY_TEST_VERBOSE')) {
+        fwrite(STDERR, "simulated log failure\n");
+        exit(1);
     }
+    echo "2026-11-07T17:00:00Z server ready <script>alert(1)</script>\n";
+    fwrite(STDERR, "2026-11-07T17:00:01Z server warning\n");
     exit(0);
 }
 if (($argv[1] ?? '') === 'stop') {
@@ -77,7 +83,7 @@ if (($argv[1] ?? '') === 'inspect') {
     echo json_encode(['com.docker.compose.project' => getenv('CATEGORY_TEST_PROJECT')]), "\n";
     exit(0);
 }
-if (($argv[1] ?? '') === 'compose') {
+if (is_compose_call($argv)) {
     if (getenv('CATEGORY_TEST_COMPOSE_FAIL_ONCE') !== false) {
         $marker = getenv('CATEGORY_TEST_CALLS') . '.compose-failure';
         if (! is_file($marker)) {

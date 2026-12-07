@@ -1,0 +1,2 @@
+LLDAP_URL=http://core:17170
+LLDAP_ADMIN_GROUP=lldap_admin

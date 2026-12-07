@@ -1,0 +1,1 @@
+YaCy is a decentralized peer-to-peer search engine and web crawler. It can index intranet or public content and expose its own search portal. The default administrator account is `admin` with password `yacy`; change it after first login.

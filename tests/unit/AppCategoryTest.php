@@ -17,19 +17,19 @@ final class AppCategoryTest extends CIUnitTestCase
     {
         parent::setUp();
         $this->directory = sys_get_temp_dir() . '/app-category-' . bin2hex(random_bytes(8));
-        foreach (['APPS_DIR', 'DOCKER_BIN', 'CATEGORY_TEST_PROJECT', 'CATEGORY_TEST_CALLS',
+        foreach (['APPS_DIR', 'DOCKER_BIN', 'COMPOSE_OVERLAY_BIN', 'CATEGORY_TEST_PROJECT', 'CATEGORY_TEST_CALLS',
             'CATEGORY_TEST_SESSION_LOCK', 'CATEGORY_TEST_VERBOSE', 'CATEGORY_TEST_ACTIVITY',
             'CATEGORY_TEST_OPERATION', 'CATEGORY_TEST_COMPOSE_FAIL_ONCE'] as $name) {
             $this->environment[$name] = getenv($name);
         }
-        foreach (['files/first', 'files/second', 'video/player',
-            'books/reader', 'files/unlimited'] as $path) {
+        foreach (['media/first', 'media/second', 'video/player',
+            'books/reader', 'media/unlimited'] as $path) {
             mkdir($this->directory . '/' . $path, 0777, true);
             file_put_contents($this->directory . '/' . $path . '/compose.yaml', "services: {}\n");
         }
         foreach ([
-            'files/first' => ['files'],
-            'files/second' => ['files'],
+            'media/first' => ['files'],
+            'media/second' => ['files'],
             'video/player' => ['video'],
             'books/reader' => ['books'],
         ] as $path => $tags) {
@@ -40,6 +40,7 @@ final class AppCategoryTest extends CIUnitTestCase
         }
         putenv('APPS_DIR=' . $this->directory);
         putenv('DOCKER_BIN=' . ROOTPATH . 'tests/_support/Fixtures/category-docker.php');
+        putenv('COMPOSE_OVERLAY_BIN=' . ROOTPATH . 'tests/_support/Fixtures/category-docker.php');
         putenv('CATEGORY_TEST_CALLS=' . $this->directory . '/calls');
         putenv('CATEGORY_TEST_PROJECT');
         putenv('CATEGORY_TEST_SESSION_LOCK');
@@ -92,9 +93,9 @@ final class AppCategoryTest extends CIUnitTestCase
         $apps = array_values($this->apps);
         $running = array_fill_keys(array_column($apps, 'id'), false);
         $running[$this->apps['First']['id']] = true;
-        $this->assertSame('files', $this->store->category($this->apps['First']));
+        $this->assertSame('media', $this->store->category($this->apps['First']));
         $this->assertSame('video', $this->store->category($this->apps['Player']));
-        $this->assertSame('files', $this->store->category($this->apps['Unlimited']));
+        $this->assertSame('media', $this->store->category($this->apps['Unlimited']));
         $this->assertSame(
             [$this->apps['Second']['id'] => 'First'],
             $this->store->installationBlocks($apps, $running),
@@ -347,7 +348,7 @@ final class AppCategoryTest extends CIUnitTestCase
         $states = array_map(static fn (string $line): array => json_decode($line, true),
             file($this->directory . '/calls.operations'));
         $this->assertSame([
-            ['Starting'], ['Starting'], ['Starting'], ['Starting'], ['Stopping'], ['Stopping'],
+            ['Starting'], ['Starting'], ['Stopping'], ['Stopping'],
         ], $states);
         putenv('CATEGORY_TEST_PROJECT');
         $this->assertSame([], $this->store->applicationActivity());
@@ -372,13 +373,12 @@ final class AppCategoryTest extends CIUnitTestCase
         $calls = array_slice(array_map(
             static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($this->directory . '/calls'),
-        ), -4);
-        $this->assertSame(['up', '-d', '--remove-orphans'], array_slice($calls[0], -3));
-        $this->assertSame(['pull', '--ignore-buildable'], array_slice($calls[1], -2));
-        $this->assertSame(['build', '--pull', '--no-cache'], array_slice($calls[2], -3));
+        ), -3);
+        $this->assertSame(['up', '--remove-orphans'], array_slice($calls[0], -2));
+        $this->assertSame(['up', '--remove-orphans'], array_slice($calls[1], -2));
         $this->assertSame(
-            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build'],
-            array_slice($calls[3], -6),
+            ['up', '--build', '--force-recreate', '--remove-orphans', '--', '--pull', 'always', '--always-recreate-deps'],
+            array_slice($calls[2], -8),
         );
         $this->assertFileDoesNotExist(WRITEPATH . 'app-startup-failures/' . $app['id'] . '.log');
     }
@@ -394,7 +394,8 @@ final class AppCategoryTest extends CIUnitTestCase
             static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($this->directory . '/calls'),
         );
-        $this->assertSame(['restart'], array_slice($calls[0], -1));
+        $this->assertSame(['down'], array_slice($calls[0], -1));
+        $this->assertSame(['up', '--remove-orphans'], array_slice($calls[1], -2));
     }
 
     public function testRestartRejectsStoppedApp(): void
@@ -412,8 +413,8 @@ final class AppCategoryTest extends CIUnitTestCase
         $calls = array_map(static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($this->directory . '/calls'));
         $this->assertSame(
-            ['down', '--volumes', '--remove-orphans'],
-            array_slice($calls[0], -3),
+            ['down', '--volumes'],
+            array_slice($calls[0], -2),
         );
         $states = array_map(static fn (string $line): array => json_decode($line, true),
             file($this->directory . '/calls.operations'));
@@ -722,12 +723,10 @@ final class AppCategoryTest extends CIUnitTestCase
         $this->store->refresh($app);
         $calls = array_map(static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($this->directory . '/calls'));
-        $this->assertCount(3, $calls);
-        $this->assertSame(['pull', '--ignore-buildable'], array_slice($calls[0], -2));
-        $this->assertSame(['build', '--pull', '--no-cache'], array_slice($calls[1], -3));
+        $this->assertCount(1, $calls);
         $this->assertSame(
-            ['up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build'],
-            array_slice($calls[2], -6),
+            ['up', '--build', '--force-recreate', '--remove-orphans', '--', '--pull', 'always', '--always-recreate-deps'],
+            array_slice($calls[0], -8),
         );
         foreach ($calls as $call) {
             $this->assertNotContains('down', $call);
@@ -987,15 +986,15 @@ final class AppCategoryTest extends CIUnitTestCase
         $store = new ApplicationModel();
         $apps = array_column($store->catalog(), null, 'path');
         $paths = [
-            'file-manager/copyparty/docker-compose.yaml',
-            'file-manager/sftpgo/docker-compose.yaml',
-            'file-manager/tiny-file-manager/docker-compose.yaml',
+            'media/copyparty/docker-compose.yaml',
+            'media/sftpgo/docker-compose.yaml',
+            'media/tiny-file-manager/docker-compose.yaml',
         ];
         $running = array_fill_keys(array_column($apps, 'id'), false);
         $running[$apps[$paths[0]]['id']] = true;
         $blocks = $store->installationBlocks(array_values($apps), $running);
         foreach (array_slice($paths, 1) as $path) {
-            $this->assertSame('file-manager', $store->category($apps[$path]));
+            $this->assertSame('media', $store->category($apps[$path]));
             $this->assertSame('Copyparty', $blocks[$apps[$path]['id']]);
             $this->assertNotNull($apps[$path]['website']);
             $this->assertStringStartsWith('/files/', $apps[$path]['caddyPath']);
@@ -1041,7 +1040,7 @@ final class AppCategoryTest extends CIUnitTestCase
             ['name' => 'player', 'category' => 'video', 'required' => true],
         ]);
         $this->writeDependencies('Unlimited', [
-            ['name' => 'first', 'category' => 'files', 'required' => true],
+            ['name' => 'first', 'category' => 'media', 'required' => true],
         ]);
         $this->store->install($this->apps['Unlimited']);
         $this->assertSame([
@@ -1097,7 +1096,7 @@ final class AppCategoryTest extends CIUnitTestCase
             ['name' => 'reader', 'category' => 'books', 'required' => true],
         ]);
         $this->writeDependencies('Reader', [
-            ['name' => 'first', 'category' => 'files', 'required' => true],
+            ['name' => 'first', 'category' => 'media', 'required' => true],
         ]);
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Circular app dependency detected for First.');
@@ -1266,10 +1265,10 @@ final class AppCategoryTest extends CIUnitTestCase
         putenv('CATEGORY_TEST_PROJECT=' . $this->apps['First']['project']);
         $result = $this->withSession(['ldap_user' => [
             'username' => 'admin', 'isAdmin' => true, 'expiresAt' => time() + 3600,
-        ]])->get('/category/files');
+        ]])->get('/category/media');
         $result->assertStatus(200);
         $html = $result->response()->getBody();
-        $this->assertStringContainsString('<h2 class="title is-4">Files</h2>', $html);
+        $this->assertStringContainsString('<h2 class="title is-4">Media</h2>', $html);
         $this->assertStringContainsString('Deployment blocked by <strong>First.</strong>', $html);
         $document = new DOMDocument();
         @$document->loadHTML($html);
@@ -1295,7 +1294,7 @@ final class AppCategoryTest extends CIUnitTestCase
         $this->assertStringNotContainsString('Reader logo', $html);
     }
 
-    public function testFilesIsDefaultAndFirstSidebarCategory(): void
+    public function testMediaIsDefaultAndFirstSidebarCategory(): void
     {
         $result = $this->withSession(['ldap_user' => [
             'username' => 'reader', 'isAdmin' => false, 'expiresAt' => time() + 3600,
@@ -1306,7 +1305,7 @@ final class AppCategoryTest extends CIUnitTestCase
         @$document->loadHTML($html);
         $xpath = new DOMXPath($document);
         $links = $xpath->query('//nav[@aria-label="App categories"]//a');
-        $this->assertSame('Files', trim($links->item(0)->textContent));
+        $this->assertSame('Media', trim($links->item(0)->textContent));
         $this->assertSame('page', $links->item(0)->getAttribute('aria-current'));
         $this->assertStringContainsString('First logo', $html);
         $this->assertStringNotContainsString('Reader logo', $html);

@@ -1,0 +1,5 @@
+{
+  "name": "YaCy",
+  "website": "https://yacy.net/",
+  "caddy_path": "/yacy/"
+}

@@ -14,9 +14,7 @@ services:
       - forgejo_runner_data:/runner
 
   forgejo:
-    build:
-      context: .
-    image: localhost-forgejo:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-forgejo:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     depends_on:
       forgejo-init:

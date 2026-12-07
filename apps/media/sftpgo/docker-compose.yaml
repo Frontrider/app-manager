@@ -1,8 +1,6 @@
 services:
   sftpgo-init:
-    build:
-      context: .
-      target: permissions
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-sftpgo-init:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     network_mode: none
@@ -11,8 +9,7 @@ services:
       - sftpgo_state:/state
 
   sftpgo:
-    build:
-      context: .
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-sftpgo:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     user: "1000:1000"
     depends_on:

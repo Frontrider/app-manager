@@ -63,6 +63,7 @@ Vagrantfile
 /writable/debugbar/*
 !/writable/debugbar/index.html
 /writable/app-operations/
+/writable/compatibility.json
 
 php_errors.log
 

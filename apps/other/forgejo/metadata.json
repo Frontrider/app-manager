@@ -1,4 +1,11 @@
 {
   "website": "https://forgejo.org/",
-  "caddy_path": "/forgejo/"
+  "caddy_path": "/forgejo/",
+  "compatibility": {
+    "platform": {
+      "arm64": true,
+      "amd64": true
+    },
+    "docker_required": true
+  }
 }

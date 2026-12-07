@@ -18,6 +18,7 @@ docker run -d --name "$container" \
     --mount "type=bind,source=$root/tests/_support/Fixtures/deployment-routes.php,target=/var/www/html/app/Config/Routes.php,readonly" \
     --mount "type=bind,source=$root/tests/_support/Fixtures/deployment-docker.php,target=/test-docker.php,readonly" \
     --env app_baseURL=http://localhost/ --env app_indexPage= --env DOCKER_BIN=/test-docker.php \
+    --env COMPOSE_OVERLAY_BIN=/test-docker.php \
     --env CI_ENVIRONMENT=production "$image" >/dev/null
 request() {
     docker exec \

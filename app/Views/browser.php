@@ -41,7 +41,7 @@
             </div>
         </form>
         <?php if ($apps === []): ?>
-            <div class="notification is-light">No Compose files were found in the apps directory.</div>
+            <div class="notification is-light">No compatible applications were found.</div>
         <?php else: ?>
             <div class="columns app-catalog-layout">
                 <aside class="column is-2">

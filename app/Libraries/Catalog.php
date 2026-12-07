@@ -29,9 +29,10 @@ class Catalog
     }
 
     /**
-     * @return list<array{id: string, name: string, path: string, file: string, project: string, website: ?string, caddyPath: ?string, protected: bool, recommended: bool, singletonTags: list<string>, dependencies: list<array{name: string, category: string, required: bool}>, description: ?string}>
+     * @param bool $compatibleOnly Exclude apps that cannot run on this host.
+     * @return list<array{id: string, name: string, path: string, file: string, project: string, website: ?string, caddyPath: ?string, protected: bool, recommended: bool, singletonTags: list<string>, dependencies: list<array{name: string, category: string, required: bool}>, compatibility: array{platform: array<string, bool>, docker_required: bool}, description: ?string}>
      */
-    public function catalog(): array
+    public function catalog(bool $compatibleOnly = true): array
     {
         $apps = [];
         foreach ($this->catalogDirectories() as $directory) {
@@ -68,14 +69,31 @@ class Catalog
                     'project' => 'localhost-' . $this->projectSlug($name),
                     'website' => $metadata['website'],
                     'caddyPath' => $metadata['caddyPath'],
+                    'port' => $metadata['port'],
                     'protected' => $metadata['protected'],
                     'recommended' => $metadata['recommended'],
                     'singletonTags' => $metadata['singletonTags'],
                     'dependencies' => $metadata['dependencies'],
                     'restartOnConfigChange' => $metadata['restartOnConfigChange'],
+                    'compatibility' => $metadata['compatibility'],
                     'description' => $this->description(dirname($path)),
                 ];
             }
+        }
+
+        if ($compatibleOnly) {
+            $platform = Compatibility::currentPlatform();
+            $dockerAvailable = null;
+            $apps = array_values(array_filter(
+                $apps,
+                static function (array $app) use ($platform, &$dockerAvailable): bool {
+                    if (($app['compatibility']['docker_required'] ?? false) === true && $dockerAvailable === null) {
+                        $dockerAvailable = Compatibility::dockerAvailable();
+                    }
+
+                    return Compatibility::supports($app['compatibility'], $platform, $dockerAvailable);
+                },
+            ));
         }
 
         $projectCounts = array_count_values(array_column($apps, 'project'));
@@ -91,11 +109,12 @@ class Catalog
     }
 
     /**
-     * @return array{id: string, name: string, path: string, file: string, project: string, website: ?string, caddyPath: ?string, protected: bool, recommended: bool, singletonTags: list<string>, dependencies: list<array{name: string, category: string, required: bool}>, description: ?string}
+     * @param bool $compatibleOnly Exclude apps that cannot run on this host.
+     * @return array{id: string, name: string, path: string, file: string, project: string, website: ?string, caddyPath: ?string, protected: bool, recommended: bool, singletonTags: list<string>, dependencies: list<array{name: string, category: string, required: bool}>, compatibility: array{platform: array<string, bool>, docker_required: bool}, description: ?string}
      */
-    public function find(string $id): array
+    public function find(string $id, bool $compatibleOnly = true): array
     {
-        foreach ($this->catalog() as $app) {
+        foreach ($this->catalog($compatibleOnly) as $app) {
             if (hash_equals($app['id'], $id)) {
                 return $app;
             }
@@ -292,10 +311,13 @@ class Catalog
      *     name: ?string,
      *     website: ?string,
      *     caddyPath: ?string,
+     *     port: ?int,
      *     protected: bool,
      *     recommended: bool,
      *     singletonTags: list<string>,
-     *     dependencies: list<array{name: string, category: string, required: bool}>
+     *     dependencies: list<array{name: string, category: string, required: bool}>,
+     *     restartOnConfigChange: bool,
+     *     compatibility: array{platform: array<string, bool>, docker_required: bool}
      * }
      */
     public function metadata(string $directory, ?string $stagingRoot = null): array
@@ -306,10 +328,13 @@ class Catalog
                 'name' => null,
                 'website' => null,
                 'caddyPath' => null,
+                'port' => null,
                 'protected' => false,
                 'recommended' => false,
                 'singletonTags' => [],
                 'dependencies' => [],
+                'restartOnConfigChange' => false,
+                'compatibility' => $this->metadataCompatibility(null),
             ];
         }
 
@@ -344,6 +369,10 @@ class Catalog
 
         $website = $metadata['website'] ?? null;
         $caddyPath = $this->normalizeCaddyPath($metadata['caddy_path'] ?? null);
+        $port = $metadata['port'] ?? null;
+        if ($port !== null && (! is_int($port) || $port < 1 || $port > 65535)) {
+            throw new RuntimeException('App metadata port must be an integer between 1 and 65535.');
+        }
         $protected = $metadata['protected'] ?? false;
         if (! is_bool($protected)) {
             throw new RuntimeException('App metadata protected must be true or false.');
@@ -362,11 +391,13 @@ class Catalog
             'name' => $name,
             'website' => $website,
             'caddyPath' => $caddyPath,
+            'port' => $port,
             'protected' => $protected,
             'recommended' => $recommended,
             'singletonTags' => $this->metadataSingletonTags($metadata['singleton-tags'] ?? []),
             'dependencies' => $this->metadataDependencies($metadata['dependencies'] ?? []),
             'restartOnConfigChange' => $this->metadataRestartOnConfigChange($metadata['restart-on-config-change'] ?? false),
+            'compatibility' => $this->metadataCompatibility($metadata['compatibility'] ?? null),
         ];
     }
 
@@ -511,6 +542,61 @@ class Catalog
         }
 
         return $parsed;
+    }
+
+    /**
+     * @return array{platform: array<string, bool>, docker_required: bool}
+     */
+    private function metadataCompatibility(mixed $compatibility): array
+    {
+        if ($compatibility === null) {
+            return [
+                'platform' => [],
+                'docker_required' => false,
+            ];
+        }
+        if (! $compatibility instanceof \stdClass) {
+            throw new RuntimeException('App metadata compatibility must be a JSON object.');
+        }
+
+        $compatibility = (array) $compatibility;
+        $platforms = $compatibility['platform'] ?? null;
+        if ($platforms === null) {
+            $platforms = [];
+        } elseif (! $platforms instanceof \stdClass) {
+            throw new RuntimeException('App metadata compatibility platform must be a JSON object.');
+        } else {
+            $platforms = (array) $platforms;
+        }
+
+        $parsedPlatforms = [];
+        foreach ($platforms as $platform => $supported) {
+            if (! is_string($platform) || trim($platform) === ''
+                || preg_match('/[\x00-\x1f\x7f]/', $platform)) {
+                throw new RuntimeException('App metadata compatibility platform names must be non-empty strings.');
+            }
+            $platform = Compatibility::normalizePlatform($platform);
+            if ($platform === '') {
+                throw new RuntimeException('App metadata compatibility platform names must be non-empty strings.');
+            }
+            if (array_key_exists($platform, $parsedPlatforms)) {
+                throw new RuntimeException('App metadata compatibility platform names must not contain duplicates.');
+            }
+            if (! is_bool($supported)) {
+                throw new RuntimeException('App metadata compatibility platform values must be true or false.');
+            }
+            $parsedPlatforms[$platform] = $supported;
+        }
+
+        $dockerRequired = $compatibility['docker_required'] ?? false;
+        if (! is_bool($dockerRequired)) {
+            throw new RuntimeException('App metadata compatibility docker_required must be true or false.');
+        }
+
+        return [
+            'platform' => $parsedPlatforms,
+            'docker_required' => $dockerRequired,
+        ];
     }
 
     private function metadataRestartOnConfigChange(mixed $value): bool

@@ -2,6 +2,12 @@
 .idea
 .env
 .env.*
+.github
+apps
+images
+docker/changed-images.py
+docker/images.json
+docker/migrate-image-sources.sh
 vendor
 composer.phar
 tests

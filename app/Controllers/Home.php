@@ -30,7 +30,7 @@ class Home extends BaseController
             $categories[$catalog->category($app)][] = $app;
         }
         uksort($categories, static function (string $first, string $second): int {
-            $fileCategories = ['file-manager', 'files'];
+            $fileCategories = ['media'];
             $firstIsFileCategory = in_array($first, $fileCategories, true);
             $secondIsFileCategory = in_array($second, $fileCategories, true);
             if ($firstIsFileCategory || $secondIsFileCategory) {

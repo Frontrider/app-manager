@@ -125,7 +125,7 @@ final class GameCatalogTest extends CIUnitTestCase
     {
         $store = new ApplicationModel();
         $games = array_values(array_filter(
-            $store->catalog(),
+            $store->catalog(false),
             static fn (array $app): bool => str_starts_with($app['path'], 'games/'),
         ));
         $folders = array_map(static fn (array $app): string => basename(dirname($app['file'])), $games);

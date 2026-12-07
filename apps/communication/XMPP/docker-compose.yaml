@@ -1,19 +1,13 @@
 services:
   prosody-init:
-    build:
-      context: .
-      dockerfile: init.Dockerfile
-    image: localhost-prosody-init:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-prosody-init:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     network_mode: none
     volumes:
       - prosody_data:/var/lib/prosody
   xmpp-web:
-    build:
-      context: .
-      dockerfile: web.Dockerfile
-    image: localhost-xmpp-web:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-xmpp-web:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     networks:
       - internal
@@ -34,9 +28,7 @@ services:
       - "caddy.6_handle_path.0_reverse_proxy={{upstreams 80}}"
 
   prosody:
-    build:
-      context: .
-    image: localhost-prosody:latest
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-prosody:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
     depends_on:
       prosody-init:

@@ -5,26 +5,29 @@ namespace App\Libraries;
 use RuntimeException;
 
 /**
- * Docker/Compose lifecycle for catalog applications.
+ * Container lifecycle for catalog applications through compose-overlay.
  *
  * Deployment owns running-state detection, operation locks, environment
- * persistence, dependency ordering, the actual Compose commands, and the
- * deployment/startup/container logs they produce.
+ * persistence, dependency ordering, the actual compose-overlay commands, and
+ * the deployment/startup/container logs they produce.
  */
 class Deployment
 {
     private Catalog $catalog;
     private DockerCli $docker;
     private LocalhostLock $lock;
+    private ComposeOverlay $compose;
 
     public function __construct(
         ?Catalog $catalog = null,
         ?DockerCli $docker = null,
         ?LocalhostLock $lock = null,
+        ?ComposeOverlay $compose = null,
     ) {
         $this->catalog = $catalog ?? new Catalog();
         $this->docker = $docker ?? new DockerCli();
         $this->lock = $lock ?? new LocalhostLock();
+        $this->compose = $compose ?? new ComposeOverlay(null, $this->docker);
     }
 
     /**
@@ -245,11 +248,13 @@ class Deployment
             if (! $this->runningApps([$app])[$app['id']]) {
                 throw new RuntimeException('Start the app before restarting it.');
             }
-            $this->withAppOperation(
-                $app,
-                'Restarting',
-                fn () => $this->compose($app, false, 'restart'),
-            );
+            $this->withAppOperation($app, 'Restarting', function () use ($app): void {
+                // compose-overlay exposes up/down only. Recreate the stack
+                // while keeping its named volumes, which matches the previous
+                // restart behavior for data.
+                $this->compose($app, false, 'down');
+                $this->compose($app, false, 'up', '--remove-orphans');
+            });
         });
     }
 
@@ -360,20 +365,32 @@ class Deployment
         }
 
         try {
-            $this->compose($app, true, 'up', '-d', '--remove-orphans');
+            $this->compose($app, true, 'up', '--remove-orphans');
         } catch (RuntimeException) {
             $this->rebuild($app);
         }
     }
 
     /**
-     * Pull images, rebuild local images, and recreate the Compose project.
+     * Pull base images, rebuild local images, and recreate the project.
+     *
+     * compose-overlay only exposes up/down, so the rebuild is expressed as a
+     * single up call with build, pull and recreate flags passed through.
      */
     private function rebuild(array $app): void
     {
-        $this->compose($app, true, 'pull', '--ignore-buildable');
-        $this->compose($app, true, 'build', '--pull', '--no-cache');
-        $this->compose($app, true, 'up', '-d', '--force-recreate', '--always-recreate-deps', '--remove-orphans', '--no-build');
+        $this->compose(
+            $app,
+            true,
+            'up',
+            '--build',
+            '--force-recreate',
+            '--remove-orphans',
+            '--',
+            '--pull',
+            'always',
+            '--always-recreate-deps',
+        );
     }
 
     /**
@@ -420,7 +437,7 @@ class Deployment
     public function uninstall(array $app): void
     {
         $this->lock->run(fn () => $this->withAppOperation(
-            $app, 'Stopping', fn () => $this->compose($app, false, 'stop'),
+            $app, 'Stopping', fn () => $this->compose($app, false, 'down'),
         ));
     }
 
@@ -433,7 +450,7 @@ class Deployment
             $this->withAppOperation(
                 $app,
                 'Deleting',
-                fn () => $this->compose($app, false, 'down', '--volumes', '--remove-orphans'),
+                fn () => $this->compose($app, false, 'down', '--volumes'),
             );
         });
     }
@@ -469,18 +486,10 @@ class Deployment
      */
     private function compose(array $app, bool $logOutput, string ...$arguments): void
     {
-        $command = [
-            $this->docker->binary(),
-            'compose',
-            '--project-name',
-            $app['project'],
-            '--file',
-            $app['file'],
-        ];
         $environment = $this->catalog->environmentTemplate($app);
-        if ($environment !== null) {
-            array_push($command, '--env-file', $environment);
-        }
+        $saved = $this->savedEnvironmentPath($app);
+        $envFile = $environment !== null && is_file($saved) ? $saved : $environment;
+        $command = $this->compose->projectArguments($app, $envFile);
 
         $logFile = $logOutput ? $this->deploymentLogPath($app) : null;
         $values = [];
@@ -493,17 +502,13 @@ class Deployment
             $values['HTTPS_ENABLED'] = $httpsEnabled;
         }
 
-        $saved = $this->savedEnvironmentPath($app);
-        if ($environment === null || ! is_file($saved)) {
-            $this->docker->run(array_merge($command, $arguments), $values, false, $logFile);
-            return;
+        if ($environment !== null && $envFile === $saved) {
+            foreach ($this->environmentFields($app) as $name => $field) {
+                $values[$name] = $field['value'];
+            }
         }
 
-        array_push($command, '--env-file', $saved);
-        foreach ($this->environmentFields($app) as $name => $field) {
-            $values[$name] = $field['value'];
-        }
-        $this->docker->run(array_merge($command, $arguments), $values, false, $logFile);
+        $this->compose->run(array_merge($command, $arguments), $values, false, $logFile);
     }
 
     /**
