@@ -4,9 +4,37 @@
     { "action": "glob", "resource": "*", "effect": "deny" },
     { "action": "grep", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/PhpstormProjects/minimal-self-host/*", "effect": "allow" },
+    { "action": "read", "resource": "~/PhpstormProjects/minimal-self-host", "effect": "allow" },
+    { "action": "edit", "resource": "~/PhpstormProjects/minimal-self-host", "effect": "allow" },
+    { "action": "edit", "resource": "~/PhpstormProjects/minimal-self-host/.env", "effect": "deny" },
+    { "action": "read", "resource": "~/PhpstormProjects/minimal-self-host/.env", "effect": "deny" },
     { "action": "shell", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*example.com*", "effect": "deny" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
-    { "action": "webfetch", "resource": "https://api.github.com/repos/Frontrider/app-manager/*", "effect": "deny" }
+
+    { "action": "webfetch", "resource": "https://github.com/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://www.github.com/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://api.github.com/repos/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://raw.githubusercontent.com/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://codeload.github.com/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://cdn.jsdelivr.net/gh/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://fastly.jsdelivr.net/gh/Frontrider/minimal-self-host*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://gcore.jsdelivr.net/gh/Frontrider/minimal-self-host*", "effect": "deny" },
+
+    { "action": "webfetch", "resource": "https://github.com/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://www.github.com/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://api.github.com/repos/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://raw.githubusercontent.com/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://codeload.github.com/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://cdn.jsdelivr.net/gh/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://fastly.jsdelivr.net/gh/Frontrider/app-manager*", "effect": "deny" },
+    { "action": "webfetch", "resource": "https://gcore.jsdelivr.net/gh/Frontrider/app-manager*", "effect": "deny" },
+
+    { "action": "edit", "resource": "opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": ".env", "effect": "deny" },
+    { "action": "read", "resource": "opencode.jsonc", "effect": "deny" },
+    { "action": "edit", "resource": ".opencode*", "effect": "deny" },
+    { "action": "edit", "resource": "*ignore", "effect": "deny" }
   ]
 }

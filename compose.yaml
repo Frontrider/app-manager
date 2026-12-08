@@ -2,6 +2,8 @@ services:
   app-manager:
     image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager:${APP_IMAGE_TAG:-latest}"
     restart: unless-stopped
+    extra_hosts:
+      - "core:172.30.53.1"
     networks:
       - internal
     labels:
@@ -46,7 +48,8 @@ services:
       DOMAIN_DIRECTORY: /var/environment/global-env
       APP_SCHEME: "${APP_SCHEME:-https}"
       # Resolve only the Caddy container's address on the shared network.
-      CADDY_PROXY_HOST: "${CADDY_PROXY_HOST:-core}"
+      CADDY_PROXY_HOST: "172.30.53.1"
+      ldap_uri: "ldap://172.30.53.1:3890"
       app_indexPage: ""
       # Set COOKIE_SECURE=true when Caddy serves HTTPS.
       # For HTTP-only deployments set FASTCGI_HTTPS=off and COOKIE_SECURE=false.
@@ -59,7 +62,6 @@ services:
       session_regenerateDestroy: "true"
 
       # Bind directly as the user signing in to the existing LLDAP provider.
-      ldap_uri: "${LDAP_URI:-ldap://core:3890}"
       ldap_userBaseDN: "${LDAP_USER_BASE_DN:-ou=people,dc=example,dc=com}"
       ldap_groupBaseDN: "${LDAP_GROUP_BASE_DN:-ou=groups,dc=example,dc=com}"
       ldap_userAttribute: "${LDAP_USER_ATTRIBUTE:-uid}"
