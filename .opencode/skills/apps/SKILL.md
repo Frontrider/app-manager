@@ -2,6 +2,7 @@
 description: 'Describe what this skill does.'
 ---
 
+
 If an application needs an icon, use these as a source.
 - https://github.com/homarr-labs/dashboard-icons
 
@@ -13,7 +14,9 @@ If a docker image is needed, prefer the official image from dockerhub, or the on
 if it does not exist, use one of these sources:
 https://hub.docker.com/r/linuxserver/
 
-NEVER write any application descriptions.
+Never write more than 1-2 sentences into an application's description.
+The descriptions are NOT for a software developer. NEVER expose internal application details. NO port numbers, no mentions of internal tools, 
+can't let the user brick it by setting an ldap server that does not exist, etc.
 
 Don't use web applications that can't be shared under a subpath (with a reverse proxy).
 STOP processing if this is the case, this type of application will not work, there is no point in wasting time to hack around it before it gets deleted.
@@ -27,7 +30,7 @@ If lldap can't be configured for the app, use the already available forward auth
       caddy.7_handle.0_forward_auth.copy_headers: 'Remote-User Remote-Groups Remote-Name Remote-Email'
 ```
 use `/auth/api/authz/forward-auth-admin` as the path if only admins should be able to access the page.
-Always publish every port that the application needs with caddy. 
+Always publish every port that the application needs with caddy.
 
 There is an entire caddy reverse proxy in the stack, avoid using anything else if possible.
 Every container reading the data volume from /data must use 1000:1000 as its uid/guid pair.

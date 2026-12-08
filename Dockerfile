@@ -33,6 +33,7 @@ FROM php-base AS runtime
 ARG S6_OVERLAY_VERSION=3.2.3.2
 ARG COMPOSE_OVERLAY_REF=master
 ARG TARGETARCH
+ARG CI_ENVIRONMENT=production
 
 RUN set -eux; \
     case "${TARGETARCH:-$(uname -m)}" in \
@@ -81,7 +82,7 @@ RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writ
         writable/compose-overlay \
     && chown -R www-data:www-data writable
 
-ENV CI_ENVIRONMENT=production \
+ENV CI_ENVIRONMENT=$CI_ENVIRONMENT \
     DOCKER_BIN=/usr/local/bin/docker \
     DOCKER_HOST=unix:///var/run/docker.sock \
     DOCKER_CONFIG=/var/www/html/writable/docker \

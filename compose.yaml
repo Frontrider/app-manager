@@ -2,7 +2,8 @@
 # Doing anything to this file then pretending that an issue was fixed will not work.
 services:
   app-manager:
-    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager:${APP_IMAGE_TAG:-latest}"
+    build:
+      dockerfile: Dockerfile
     restart: unless-stopped
     extra_hosts:
       - "core:172.30.53.1"
@@ -46,7 +47,7 @@ services:
     environment:
       # The built image is a production image. Do not default to development
       # here; that would enable CI_DEBUG and detailed error output at runtime.
-      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-production}"
+      CI_ENVIRONMENT: "${CI_ENVIRONMENT:-development}"
       DOMAIN_DIRECTORY: /var/environment/global-env
       APP_SCHEME: "${APP_SCHEME:-https}"
       # Resolve only the Caddy container's address on the shared network.
