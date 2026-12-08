@@ -1,3 +1,4 @@
+# This is a test compose file. THIS IS NOT THE PRODUCTION: EDITING IT AS SUCH WILL NEVER DO ANYTHING!
 services:
   app-manager:
     image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager:${APP_IMAGE_TAG:-latest}"
@@ -72,7 +73,8 @@ services:
       ldap_sessionLifetime: "${SESSION_LIFETIME:-3600}"
 
       # Apps are declared with singleton-tags in metadata.json: one running app per tag.
-      APPS_DIR: /apps
+      # The catalog lives inside the image at /var/www/html/apps. Override
+      # APPS_DIR only when deliberately mounting a replacement catalog.
       # Catalog images are published to Docker Hub by the image workflow.
       APP_IMAGE_REGISTRY: "${APP_IMAGE_REGISTRY:-frontrider1}"
       APP_IMAGE_TAG: "${APP_IMAGE_TAG:-latest}"

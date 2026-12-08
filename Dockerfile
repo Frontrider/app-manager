@@ -72,8 +72,8 @@ RUN chmod +x /usr/local/bin/app-manager-entrypoint \
 
 COPY --from=dependencies /var/www/html/vendor ./vendor
 COPY app ./app
-COPY apps /apps
-RUN test -d /apps && test -n "$(ls -A /apps)"
+COPY apps ./apps
+RUN test -d ./apps && test -n "$(ls -A ./apps)"
 COPY public ./public
 COPY --from=documentation /docs/build /srv/documentation/docs
 COPY spark ./spark
@@ -82,7 +82,6 @@ RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writ
     && chown -R www-data:www-data writable
 
 ENV CI_ENVIRONMENT=production \
-    APPS_DIR=/apps \
     DOCKER_BIN=/usr/local/bin/docker \
     DOCKER_HOST=unix:///var/run/docker.sock \
     DOCKER_CONFIG=/var/www/html/writable/docker \
