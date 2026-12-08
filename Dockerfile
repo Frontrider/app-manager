@@ -72,8 +72,8 @@ RUN chmod +x /usr/local/bin/app-manager-entrypoint \
 
 COPY --from=dependencies /var/www/html/vendor ./vendor
 COPY app ./app
-COPY apps ./apps
-RUN test -d ./apps && test -n "$(ls -A ./apps)"
+COPY apps /apps
+RUN test -d /apps && test -n "$(ls -A /apps)"
 COPY public ./public
 COPY --from=documentation /docs/build /srv/documentation/docs
 COPY spark ./spark

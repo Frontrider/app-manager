@@ -19,7 +19,7 @@ class Catalog
 
     public function __construct()
     {
-        $directory = realpath(getenv('APPS_DIR') ?: ROOTPATH . 'apps');
+        $directory = realpath('/apps');
 
         if ($directory === false || ! is_dir($directory)) {
             throw new RuntimeException('The apps directory is unavailable.');
