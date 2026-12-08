@@ -34,3 +34,6 @@ Every container reading the data volume from /data must use 1000:1000 as its uid
 
 
 The "/apps" folder MUST ALWAYS STAY IN THE DOCKER IMAGE. THIS IS THE MAIN SOURCE OF TRUTH, EXCLUDING OR REMOVING IT DESTROYS THE ENTIRE APPLICATION!
+This is NOT a silent error, it causes visible exceptions to be thrown.
+
+The local dockerfile is NOT the production state. Treating it as such is idiotic.
