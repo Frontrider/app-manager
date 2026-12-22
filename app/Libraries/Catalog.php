@@ -19,9 +19,25 @@ class Catalog
 
     public function __construct()
     {
-        $directory = realpath('/apps');
+        // The production image mounts the catalog at /apps. Termux has no
+        // writable root, so termux-setup.sh points APPS_DIR at the checkout.
+        $candidates = [];
+        $configured = getenv('APPS_DIR');
+        if (is_string($configured) && trim($configured) !== '') {
+            $candidates[] = trim($configured);
+        }
+        $candidates[] = '/apps';
 
-        if ($directory === false || ! is_dir($directory)) {
+        $directory = false;
+        foreach ($candidates as $candidate) {
+            $resolved = realpath($candidate);
+            if ($resolved !== false && is_dir($resolved)) {
+                $directory = $resolved;
+                break;
+            }
+        }
+
+        if ($directory === false) {
             throw new RuntimeException('The apps directory is unavailable.');
         }
 

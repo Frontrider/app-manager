@@ -223,8 +223,8 @@
       ]
     },
     {
-      "name": "copyparty-init",
-      "repository": "app-manager-copyparty-init",
+      "name": "copyparty",
+      "repository": "app-manager-copyparty",
       "context": "images/media/copyparty",
       "dockerfile": "images/media/copyparty/Dockerfile",
       "target": "",

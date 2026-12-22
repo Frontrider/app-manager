@@ -1,15 +1,17 @@
 services:
   copyparty-init:
-    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-copyparty-init:${APP_IMAGE_TAG:-latest}"
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-copyparty:${APP_IMAGE_TAG:-latest}"
     restart: "no"
     user: "0:0"
     network_mode: none
+    entrypoint: ["/bin/sh", "/fix-permissions.sh"]
+    command: ["/data", "/cfg"]
     volumes:
       - data:/data
-      - copyparty_config:/cfg
+      - copyparty_config:/cfg/hist
 
   copyparty:
-    image: copyparty/ac:1.20.28
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-copyparty:${APP_IMAGE_TAG:-latest}"
     restart: always
     user: "1000:1000"
     depends_on:
@@ -18,21 +20,6 @@ services:
     environment:
       HOME: /cfg
       XDG_CONFIG_HOME: /cfg
-    command:
-      - -i
-      - 0.0.0.0
-      - -p
-      - "8081"
-      - --http-only
-      - --rp-loc=/files
-      # Enhanced video player extension, installed into the data volume by the init container.
-      - --js-browser=/files/.res/videojs-enhanced.js
-      - --xff-src=lan
-      - --idp-h-usr=Remote-User
-      - --idp-h-grp=Remote-Groups
-      - -e2dsa
-      - -v
-      - /data:/:A,@lldap_admin:rw,*:c,hist=/cfg/hist/files
     networks:
       - internal
     labels:
@@ -40,6 +27,12 @@ services:
       caddy: ':90'
       caddy_ingress_network: "${CADDY_NETWORK:-localhost_internal}"
       caddy.7_redir: '/files /files/ permanent'
+      # Shared links are public; copyparty enforces their access rules itself.
+      caddy.6_redir: '/files/share /files/share/ permanent'
+      caddy.6_handle: '/files/share/*'
+      caddy.6_handle.0_reverse_proxy: '{{upstreams 8081}}'
+      caddy.6_handle.0_reverse_proxy.header_up: 'Accept-Encoding identity'
+      caddy.6_handle.1_header: '-Content-Security-Policy'
       caddy.7_handle: '/files/*'
       caddy.7_handle.0_forward_auth: '127.0.0.1:9091'
       caddy.7_handle.0_forward_auth.uri: '/auth/api/authz/forward-auth'
@@ -50,7 +43,7 @@ services:
       caddy.7_handle.5_header: '-Content-Security-Policy'
     volumes:
       - data:/data
-      - copyparty_config:/cfg
+      - copyparty_config:/cfg/hist
 
 volumes:
   data:
@@ -58,6 +51,7 @@ volumes:
     name: "${DATA_VOLUME:-localhost_data}"
   copyparty_config:
     driver: local
+    
 
 networks:
   internal:
