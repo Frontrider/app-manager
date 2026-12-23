@@ -11,11 +11,7 @@
         "app/**",
         "apps/**",
         "public/**",
-        "docker/s6/**",
-        "docker/entrypoint.sh",
-        "docker/fpm.conf",
-        "docker/php.ini",
-        "docs/**",
+        "docker/**",
         "Dockerfile",
         ".dockerignore",
         "composer.json",
@@ -341,6 +337,17 @@
       "platforms": "linux/amd64,linux/arm64",
       "paths": [
         "images/other/vaultwarden/**"
+      ]
+    },
+    {
+      "name": "cinny",
+      "repository": "app-manager-cinny",
+      "context": "images/communication/cinny",
+      "dockerfile": "images/communication/cinny/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/communication/cinny/**"
       ]
     }
   ]

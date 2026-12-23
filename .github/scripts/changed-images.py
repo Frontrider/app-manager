@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="select every image")
     parser.add_argument("--base", help="first commit in the comparison")
     parser.add_argument("--head", help="last commit in the comparison")
+    parser.add_argument("--platform", help="restrict the build to one platform")
     args = parser.parse_args()
 
     if not args.all and (not args.base or not args.head):
@@ -61,11 +62,24 @@ def main():
             )
         ]
 
+    if args.platform:
+        selected = [
+            image
+            for image in selected
+            if args.platform
+            in [platform.strip() for platform in image["platforms"].split(",")]
+        ]
+
     for image in selected:
         print(image["name"], file=sys.stderr)
 
     fields = ("name", "repository", "context", "dockerfile", "target", "platforms")
-    matrix = [{key: image[key] for key in fields} for image in selected]
+    matrix = []
+    for image in selected:
+        entry = {key: image[key] for key in fields}
+        if args.platform:
+            entry["platforms"] = args.platform
+        matrix.append(entry)
     print("images=" + json.dumps(matrix, separators=(",", ":")))
 
 

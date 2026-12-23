@@ -12,9 +12,6 @@ services:
     labels:
       caddy: "${CADDY_SITE:-:90}"
       caddy_ingress_network: "${CADDY_NETWORK:-localhost_internal}"
-      caddy.2_redir: "/docs /docs/ permanent"
-      caddy.2_handle: "/docs/*"
-      caddy.2_handle.reverse_proxy: "{{upstreams 8080}}"
       # Serve static public assets before the PHP catch-all.
       caddy.3_handle: "/script/*"
       caddy.3_handle.reverse_proxy: "{{upstreams 8081}}"

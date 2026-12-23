@@ -1,0 +1,40 @@
+name: Build catalog images (ARM64)
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "images/**"
+      - "apps/**"
+      - "app/**"
+      - "public/**"
+      - "docker/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "composer.json"
+      - "composer.lock"
+      - "spark"
+      - "preload.php"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Rebuild every catalog image"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-images-arm64-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/images.yml
+    with:
+      platform: linux/arm64
+      all: ${{ github.event_name == 'workflow_dispatch' && inputs.all || false }}
+    secrets: inherit

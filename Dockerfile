@@ -1,21 +1,13 @@
 FROM docker:29-cli AS docker-cli
 FROM composer:2 AS composer-cli
-FROM busybox:1.37.0-musl AS static-server
-
-FROM node:22-alpine AS documentation
-WORKDIR /docs
-COPY docs/package.json docs/package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY docs/docusaurus.config.js docs/sidebars.js ./
-COPY docs/pages ./pages
-RUN npm run build
 
 FROM php:8.4-fpm-bookworm AS php-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates curl libfcgi-bin libicu-dev libldap2-dev libonig-dev libzip-dev \
+        busybox-static ca-certificates curl libfcgi-bin libicu-dev libldap2-dev libonig-dev libzip-dev \
         python3 python3-venv unzip xz-utils \
+    && ln -sf "$(command -v busybox)" /usr/local/bin/busybox \
     && docker-php-ext-install -j"$(nproc)" intl ldap mbstring opcache zip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -56,17 +48,13 @@ RUN python3 -m venv /opt/compose-overlay \
         "https://github.com/Frontrider/compose-overlay/archive/${COMPOSE_OVERLAY_REF}.tar.gz" \
     && ln -s /opt/compose-overlay/bin/compose-overlay /usr/local/bin/compose-overlay
 
-COPY docker/s6/ /etc/s6-overlay/
-COPY --from=static-server /bin/busybox /usr/local/bin/busybox
+COPY docker /
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
-COPY docker/fpm.conf /usr/local/etc/php-fpm.d/zz-app-manager.conf
-COPY docker/php.ini /usr/local/etc/php/conf.d/app-manager.ini
-COPY docker/entrypoint.sh /usr/local/bin/app-manager-entrypoint
+
 RUN chmod +x /usr/local/bin/app-manager-entrypoint \
     /etc/s6-overlay/s6-rc.d/app-manager-php-fpm/run \
     /etc/s6-overlay/s6-rc.d/app-manager-php-fpm/finish \
-    /etc/s6-overlay/s6-rc.d/app-manager-docs/run \
     /etc/s6-overlay/s6-rc.d/app-manager-public/run \
     && groupmod --gid 1000 www-data \
     && usermod --uid 1000 --gid 1000 www-data
@@ -76,7 +64,6 @@ COPY app ./app
 COPY apps /apps
 RUN test -d /apps && test -n "$(ls -A /apps)"
 COPY public ./public
-COPY --from=documentation /docs/build /srv/documentation/docs
 COPY spark ./spark
 RUN mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar writable/docker \
         writable/compose-overlay \
@@ -91,4 +78,4 @@ ENV CI_ENVIRONMENT=$CI_ENVIRONMENT \
     S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
 ENTRYPOINT ["app-manager-entrypoint"]
-EXPOSE 9000 8080 8081
+EXPOSE 9000 8081

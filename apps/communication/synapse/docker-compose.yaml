@@ -8,7 +8,7 @@ services:
       - /bin/sh
       - -ec
       - |
-        mkdir -p /data/synapse/config /data/synapse/data /data/synapse/secrets /data/synapse/db
+        mkdir -p /data/synapse/config /data/synapse/data /data/synapse/secrets /data/synapse/db /data/synapse/cinny
         chown -R 1000:1000 /data/synapse/config /data/synapse/data /data/synapse/secrets
         chown -R 70:70 /data/synapse/db
         if [ ! -s /data/synapse/secrets/synapse_db_password ]; then
@@ -20,6 +20,27 @@ services:
         chmod 400 /data/synapse/secrets/synapse_db_password
         chown 70:70 /data/synapse/secrets/synapse_db_password_postgres
         chmod 400 /data/synapse/secrets/synapse_db_password_postgres
+        cat > /data/synapse/cinny/config.json <<EOF
+        {
+          "defaultHomeserver": 0,
+          "homeserverList": ["${DOMAIN}"],
+          "allowCustomHomeservers": true,
+          "featuredCommunities": {
+            "openAsDefault": false,
+            "spaces": [],
+            "rooms": [],
+            "servers": []
+          },
+          "hashRouter": {
+            "enabled": false,
+            "basename": "/"
+          },
+          "features": {
+            "emailNotifications": false
+          }
+        }
+        EOF
+        chmod 644 /data/synapse/cinny/config.json
     volumes:
       - type: bind
         source: /data/synapse/config
@@ -39,6 +60,11 @@ services:
       - type: bind
         source: /data/synapse/db
         target: /data/synapse/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/synapse/cinny
+        target: /data/synapse/cinny
         bind:
           create_host_path: true
 
@@ -132,6 +158,26 @@ services:
       - "caddy.15_handle=/_synapse/client/*"
       - "caddy.15_handle.0_reverse_proxy={{upstreams 8008}}"
       - "caddy.15_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+
+  cinny:
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-cinny:${APP_IMAGE_TAG:-latest}"
+    restart: unless-stopped
+    depends_on:
+      synapse-init:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: /data/synapse/cinny/config.json
+        target: /usr/share/nginx/html/config.json
+        read_only: true
+    networks:
+      - internal
+    labels:
+      - "caddy=${CADDY_SITE:-:90}"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      - "caddy.18_redir=/cinny /cinny/ permanent"
+      - "caddy.18_handle_path=/cinny/*"
+      - "caddy.18_handle_path.0_reverse_proxy={{upstreams 80}}"
 
 volumes:
   global-env:

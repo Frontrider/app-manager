@@ -14,7 +14,7 @@ class Sidebar extends BaseController
         $deployment = new Deployment($catalog);
         $apps = $catalog->catalog();
         $running = $deployment->runningApps($apps);
-        $links = [['name' => 'Documentation', 'href' => '/docs/']];
+        $links = [];
 
         foreach ($apps as $app) {
             if (! $running[$app['id']]) {
