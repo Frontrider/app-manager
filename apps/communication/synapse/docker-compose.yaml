@@ -79,6 +79,7 @@ services:
       POSTGRES_DB: synapse
       POSTGRES_USER: synapse
       POSTGRES_PASSWORD_FILE: /data/synapse/secrets/synapse_db_password_postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
     volumes:
       - type: bind
         source: /data/synapse/db
@@ -175,8 +176,8 @@ services:
     labels:
       - "caddy=${CADDY_SITE:-:90}"
       - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
-      - "caddy.18_redir=/cinny /cinny/ permanent"
-      - "caddy.18_handle_path=/cinny/*"
+      - "caddy.18_redir=/matrix-chat /matrix-chat/ permanent"
+      - "caddy.18_handle_path=/matrix-chat/*"
       - "caddy.18_handle_path.0_reverse_proxy={{upstreams 80}}"
 
 volumes:

@@ -1,6 +1,6 @@
 {
   "website": "https://github.com/element-hq/synapse",
-  "caddy_path": "/",
+  "caddy_path": "/matrix-chat",
   "singleton-tags": ["matrix"],
   "restart-on-config-change": true
 }
