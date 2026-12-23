@@ -1,0 +1,145 @@
+services:
+  livekit-init:
+    image: alpine:latest
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /data/livekit/config /data/livekit/secrets /data/synapse/config
+        umask 077
+        if [ ! -s /data/livekit/secrets/livekit_secret ]; then
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /data/livekit/secrets/livekit_secret
+        fi
+        if [ ! -s /data/livekit/secrets/lk_jwt_as_token ]; then
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /data/livekit/secrets/lk_jwt_as_token
+        fi
+        if [ ! -s /data/livekit/secrets/lk_jwt_hs_token ]; then
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /data/livekit/secrets/lk_jwt_hs_token
+        fi
+        secret="$$(cat /data/livekit/secrets/livekit_secret)"
+        as_token="$$(cat /data/livekit/secrets/lk_jwt_as_token)"
+        hs_token="$$(cat /data/livekit/secrets/lk_jwt_hs_token)"
+        cat > /data/livekit/config/livekit.yaml <<EOF
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: "50100"
+          use_external_ip: true
+          enable_loopback_candidate: false
+        room:
+          auto_create: false
+        keys:
+          lk-jwt-service: "$${secret}"
+        webhook:
+          api_key: lk-jwt-service
+          urls:
+            - http://lk-jwt-service:8080/sfu_webhook
+        logging:
+          level: info
+        EOF
+        cat > /data/livekit/config/lk-jwt-service-registration.yaml <<EOF
+        id: lk-jwt-service
+        as_token: "$${as_token}"
+        hs_token: "$${hs_token}"
+        sender_localpart: _lk_jwt_service
+        namespaces:
+          users:
+            - exclusive: false
+              regex: ".*"
+        url: null
+        io.element.msc4502.scopes: ["urn:matrix:client:io.element.msc4502:rooms:is_joined"]
+        io.element.msc4512.proxy_prefix: "rtc/livekit"
+        io.element.msc4512.proxy_url: "http://lk-jwt-service:8080"
+        EOF
+        chmod 600 /data/livekit/config/livekit.yaml \
+          /data/livekit/config/lk-jwt-service-registration.yaml \
+          /data/livekit/secrets/livekit_secret \
+          /data/livekit/secrets/lk_jwt_as_token \
+          /data/livekit/secrets/lk_jwt_hs_token
+        cp /data/livekit/config/lk-jwt-service-registration.yaml \
+          /data/synapse/config/lk-jwt-service-registration.yaml
+        chown 1000:1000 /data/synapse/config/lk-jwt-service-registration.yaml
+        chmod 600 /data/synapse/config/lk-jwt-service-registration.yaml
+    volumes:
+      - type: bind
+        source: /data/livekit/config
+        target: /data/livekit/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/livekit/secrets
+        target: /data/livekit/secrets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/synapse/config
+        target: /data/synapse/config
+        bind:
+          create_host_path: true
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    depends_on:
+      livekit-init:
+        condition: service_completed_successfully
+    command: ["--config", "/data/livekit/config/livekit.yaml"]
+    volumes:
+      - type: bind
+        source: /data/livekit/config
+        target: /data/livekit/config
+        read_only: true
+    networks:
+      - internal
+    labels:
+      - "caddy=${CADDY_SITE:-:90}"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      - "caddy.16_handle=/livekit/sfu*"
+      - "caddy.16_handle.0_reverse_proxy={{upstreams 7880}}"
+      - "caddy.16_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+      - "caddy_1="
+      - "caddy_1.layer4.:7881.route.proxy={{upstreams 7881}}"
+      - "caddy_1.layer4.udp/:50100.route.proxy=udp/{{upstreams 50100}}"
+
+  lk-jwt-service:
+    image: ghcr.io/element-hq/lk-jwt-service:latest
+    restart: unless-stopped
+    depends_on:
+      livekit-init:
+        condition: service_completed_successfully
+      livekit:
+        condition: service_started
+    environment:
+      LIVEKIT_URL: "wss://${DOMAIN}/livekit/sfu"
+      LIVEKIT_KEY: "lk-jwt-service"
+      LIVEKIT_SECRET_FROM_FILE: /data/livekit/secrets/livekit_secret
+      LIVEKIT_AS_REGISTRATION_FILE: /data/livekit/config/lk-jwt-service-registration.yaml
+      LIVEKIT_HS_SERVER_NAME: "${DOMAIN}"
+      LIVEKIT_CS_API_URL_OVERRIDES: "${DOMAIN}=http://synapse:8008"
+      LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS: "*"
+      LIVEKIT_LOG_LEVEL: info
+    volumes:
+      - type: bind
+        source: /data/livekit/config
+        target: /data/livekit/config
+        read_only: true
+      - type: bind
+        source: /data/livekit/secrets
+        target: /data/livekit/secrets
+        read_only: true
+    networks:
+      - internal
+    labels:
+      - "caddy=${CADDY_SITE:-:90}"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      - "caddy.17_handle_path=/livekit/jwt/*"
+      - "caddy.17_handle_path.0_reverse_proxy={{upstreams 8080}}"
+      - "caddy.17_handle_path.0_reverse_proxy.header_up=Accept-Encoding identity"
+
+networks:
+  internal:
+    external: true
+    name: "${CADDY_NETWORK:-localhost_internal}"

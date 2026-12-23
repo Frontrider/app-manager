@@ -1,0 +1,1 @@
+WebRTC SFU and MatrixRTC authorization service for Element video calls. Deploy alongside Synapse for video calls, or independently when only the LiveKit backend is needed. Restart Synapse after deploying LiveKit to load the application service registration.

@@ -1,0 +1,6 @@
+
+# Share anonymous usage statistics with matrix.org.
+SYNAPSE_REPORT_STATS="no"
+
+# Maximum attachment upload size.
+SYNAPSE_MAX_UPLOAD_SIZE="50M"

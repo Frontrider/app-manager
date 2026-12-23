@@ -1,0 +1,5 @@
+{
+  "website": "https://github.com/dani-garcia/vaultwarden",
+  "caddy_path": "/vaultwarden/",
+  "restart-on-config-change": true
+}

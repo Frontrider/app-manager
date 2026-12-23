@@ -19,6 +19,44 @@
         document.documentElement.classList.remove('is-clipped');
     };
 
+    document.addEventListener('click', (event) => {
+        const addButton = event.target.closest?.('[data-array-add]');
+        if (addButton !== null && addButton !== undefined) {
+            const field = addButton.closest('[data-array-field]');
+            const rows = field?.querySelector('[data-array-rows]');
+            const lastRow = rows?.querySelector('[data-array-row]');
+            if (rows === null || rows === undefined || lastRow === null || lastRow === undefined) {
+                return;
+            }
+            const row = lastRow.cloneNode(true);
+            const input = row.querySelector('input');
+            if (input !== null) {
+                input.value = '';
+                input.id = input.id.replace(/-\d+$/, '-' + String(rows.querySelectorAll('[data-array-row]').length));
+            }
+            rows.appendChild(row);
+            input?.focus();
+            return;
+        }
+        const removeButton = event.target.closest?.('[data-array-remove]');
+        if (removeButton !== null && removeButton !== undefined) {
+            const row = removeButton.closest('[data-array-row]');
+            const rows = row?.parentElement;
+            if (row === null || row === undefined || rows === null || rows === undefined) {
+                return;
+            }
+            if (rows.querySelectorAll('[data-array-row]').length > 1) {
+                row.remove();
+            } else {
+                const input = row.querySelector('input');
+                if (input !== null && input !== undefined) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        }
+    });
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape'
             && document.querySelector('#modal-container .modal.is-active') !== null) {

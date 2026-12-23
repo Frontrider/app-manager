@@ -58,6 +58,17 @@
       ]
     },
     {
+      "name": "synapse",
+      "repository": "app-manager-synapse",
+      "context": "images/communication/synapse",
+      "dockerfile": "images/communication/synapse/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/communication/synapse/**"
+      ]
+    },
+    {
       "name": "dokuwiki",
       "repository": "app-manager-dokuwiki",
       "context": "images/documentation/DokuWiki",
@@ -319,6 +330,17 @@
       "platforms": "linux/amd64,linux/arm64",
       "paths": [
         "images/other/nextcloud/**"
+      ]
+    },
+    {
+      "name": "vaultwarden",
+      "repository": "app-manager-vaultwarden",
+      "context": "images/other/vaultwarden",
+      "dockerfile": "images/other/vaultwarden/Dockerfile",
+      "target": "",
+      "platforms": "linux/amd64,linux/arm64",
+      "paths": [
+        "images/other/vaultwarden/**"
       ]
     }
   ]

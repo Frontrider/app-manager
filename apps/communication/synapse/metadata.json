@@ -1,0 +1,6 @@
+{
+  "website": "https://github.com/element-hq/synapse",
+  "caddy_path": "/",
+  "singleton-tags": ["matrix"],
+  "restart-on-config-change": true
+}

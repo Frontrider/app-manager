@@ -1,0 +1,60 @@
+services:
+  vaultwarden-init:
+    image: alpine:latest
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /data
+        chown -R 1000:1000 /data
+    volumes:
+      - vaultwarden_data:/data
+
+  vaultwarden:
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-vaultwarden:${APP_IMAGE_TAG:-latest}"
+    restart: unless-stopped
+    user: "1000:1000"
+    depends_on:
+      vaultwarden-init:
+        condition: service_completed_successfully
+    environment:
+      DOMAIN: "${DOMAIN}"
+      HTTPS_ENABLED: "${HTTPS_ENABLED:-on}"
+      DATA_FOLDER: /data
+      TZ: "${TZ:-UTC}"
+      ADMIN_TOKEN: "${ADMIN_TOKEN:-}"
+      SIGNUPS_ALLOWED: "${SIGNUPS_ALLOWED:-true}"
+      INVITATIONS_ALLOWED: "${INVITATIONS_ALLOWED:-true}"
+      # Caddy sets X-Forwarded-For; trust proxies on the private container network.
+      IP_HEADER: "X-Forwarded-For"
+    volumes:
+      - vaultwarden_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://127.0.0.1:80/vaultwarden/alive"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - internal
+    labels:
+      - "caddy=${CADDY_SITE:-:90}"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      # Vaultwarden mounts its routes under the configured DOMAIN path, so keep
+      # the /vaultwarden prefix instead of stripping it with handle_path.
+      - "caddy.8_redir=/vaultwarden /vaultwarden/ permanent"
+      - "caddy.8_handle=/vaultwarden/*"
+      - "caddy.8_handle.0_reverse_proxy={{upstreams 80}}"
+      - "caddy.8_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+
+volumes:
+  vaultwarden_data:
+    driver: local
+
+networks:
+  internal:
+    external: true
+    name: "${CADDY_NETWORK:-localhost_internal}"

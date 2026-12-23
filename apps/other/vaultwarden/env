@@ -1,0 +1,9 @@
+# Admin panel token. Leave blank to disable the admin panel.
+# Generate a hashed token with: docker run --rm vaultwarden/server /vaultwarden hash
+ADMIN_TOKEN=
+
+# Allow new user registrations. Disable after creating accounts unless invitations are used.
+SIGNUPS_ALLOWED=true
+
+# Allow organization administrators to invite new users by email.
+INVITATIONS_ALLOWED=true

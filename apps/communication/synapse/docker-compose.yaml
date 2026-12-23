@@ -1,0 +1,144 @@
+services:
+  synapse-init:
+    image: alpine:latest
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /data/synapse/config /data/synapse/data /data/synapse/secrets /data/synapse/db
+        chown -R 1000:1000 /data/synapse/config /data/synapse/data /data/synapse/secrets
+        chown -R 70:70 /data/synapse/db
+        if [ ! -s /data/synapse/secrets/synapse_db_password ]; then
+          umask 077
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /data/synapse/secrets/synapse_db_password
+        fi
+        cp /data/synapse/secrets/synapse_db_password /data/synapse/secrets/synapse_db_password_postgres
+        chown 1000:1000 /data/synapse/secrets/synapse_db_password
+        chmod 400 /data/synapse/secrets/synapse_db_password
+        chown 70:70 /data/synapse/secrets/synapse_db_password_postgres
+        chmod 400 /data/synapse/secrets/synapse_db_password_postgres
+    volumes:
+      - type: bind
+        source: /data/synapse/config
+        target: /data/synapse/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/synapse/data
+        target: /data/synapse/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/synapse/secrets
+        target: /data/synapse/secrets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /data/synapse/db
+        target: /data/synapse/db
+        bind:
+          create_host_path: true
+
+  synapse-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      synapse-init:
+        condition: service_completed_successfully
+    environment:
+      PGDATA: /data/synapse/db
+      POSTGRES_DB: synapse
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD_FILE: /data/synapse/secrets/synapse_db_password_postgres
+    volumes:
+      - type: bind
+        source: /data/synapse/db
+        target: /data/synapse/db
+      - type: bind
+        source: /data/synapse/secrets
+        target: /data/synapse/secrets
+        read_only: true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - internal
+
+  synapse:
+    image: "${APP_IMAGE_REGISTRY:-frontrider1}/app-manager-synapse:${APP_IMAGE_TAG:-latest}"
+    restart: unless-stopped
+    user: "1000:1000"
+    depends_on:
+      synapse-init:
+        condition: service_completed_successfully
+      synapse-db:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN}"
+      HTTPS_ENABLED: "${HTTPS_ENABLED:-on}"
+      SYNAPSE_DB_PASSWORD_FILE: /data/synapse/secrets/synapse_db_password
+      SYNAPSE_REPORT_STATS: "${SYNAPSE_REPORT_STATS:-no}"
+      SYNAPSE_MAX_UPLOAD_SIZE: "${SYNAPSE_MAX_UPLOAD_SIZE:-50M}"
+      POSTGRES_HOST: synapse-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: synapse
+      POSTGRES_DB: synapse
+      TZ: "${TZ:-UTC}"
+    volumes:
+      - type: bind
+        source: /data/synapse/config
+        target: /data/synapse/config
+      - type: bind
+        source: /data/synapse/data
+        target: /data/synapse/data
+      - type: bind
+        source: /data/synapse/secrets
+        target: /data/synapse/secrets
+        read_only: true
+      - type: volume
+        source: global-env
+        target: /global-env/lldap_service_password
+        read_only: true
+        volume:
+          subpath: lldap_service_password
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://127.0.0.1:8008/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - internal
+    labels:
+      - "caddy=${CADDY_SITE:-:90}"
+      - "caddy_ingress_network=${CADDY_NETWORK:-localhost_internal}"
+      # Discovery files and the Matrix APIs must live at the domain root.
+      - "caddy.12_handle=/.well-known/matrix/client"
+      - "caddy.12_handle.0_header=Access-Control-Allow-Origin *"
+      - "caddy.12_handle.1_reverse_proxy={{upstreams 8008}}"
+      - "caddy.12_handle.1_reverse_proxy.header_up=Accept-Encoding identity"
+      - "caddy.13_handle=/.well-known/matrix/server"
+      - "caddy.13_handle.0_reverse_proxy={{upstreams 8008}}"
+      - "caddy.13_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+      - "caddy.14_handle=/_matrix/*"
+      - "caddy.14_handle.0_reverse_proxy={{upstreams 8008}}"
+      - "caddy.14_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+      - "caddy.15_handle=/_synapse/client/*"
+      - "caddy.15_handle.0_reverse_proxy={{upstreams 8008}}"
+      - "caddy.15_handle.0_reverse_proxy.header_up=Accept-Encoding identity"
+
+volumes:
+  global-env:
+    external: true
+    name: "${GLOBAL_ENV_VOLUME:-localhost_global_env}"
+
+networks:
+  internal:
+    external: true
+    name: "${CADDY_NETWORK:-localhost_internal}"

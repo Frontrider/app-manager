@@ -608,7 +608,24 @@ class Deployment
         }
         $contents = '';
         foreach ($values as $name => $value) {
-            if (! is_string($value) || strpbrk($value, "\r\n\0") !== false || strlen($value) > 16384) {
+            if (str_ends_with($name, '_ARRAY') && is_array($value)) {
+                if (! array_is_list($value)) {
+                    throw new RuntimeException('Array environment values must be a list.');
+                }
+                $items = [];
+                foreach ($value as $item) {
+                    if (! is_string($item) || strpbrk($item, "\r\n\0") !== false || strlen($item) > 16384) {
+                        throw new RuntimeException('Environment values must be single-line text of at most 16384 bytes.');
+                    }
+                    if (trim($item) !== '') {
+                        $items[] = $item;
+                    }
+                }
+                $value = implode(',', $items);
+            } elseif (! is_string($value)) {
+                throw new RuntimeException('Environment values must be single-line text of at most 16384 bytes.');
+            }
+            if (strpbrk($value, "\r\n\0") !== false || strlen($value) > 16384) {
                 throw new RuntimeException('Environment values must be single-line text of at most 16384 bytes.');
             }
             $contents .= $name . '="' . strtr($value, ['\\' => '\\\\', '"' => '\\"', '$' => '$$']) . "\"\n";
