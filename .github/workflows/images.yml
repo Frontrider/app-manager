@@ -6,7 +6,7 @@ on:
       - master
     paths:
       - "images/**"
-      - "app/**"
+      - "apps/**"
       - "public/**"
       - "docker/**"
       - "docs/**"

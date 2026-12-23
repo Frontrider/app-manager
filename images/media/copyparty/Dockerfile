@@ -4,4 +4,4 @@ ADD https://raw.githubusercontent.com/techcaotri/copyparty-video-plugin/522ce4c2
 COPY fix-permissions.sh /fix-permissions.sh
 COPY config /cfg
 RUN chmod 755 /fix-permissions.sh && mkdir -p /cfg/hist
-ENV PRTY_CONFIG=/cfg/root.cfg
+ENV PRTY_CONFIG=/cfg/root.conf
